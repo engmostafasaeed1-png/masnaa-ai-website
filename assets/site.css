@@ -564,3 +564,83 @@ html.has-rail .scroll-progress { display: none; }
 .notes dt { font-weight: 600; font-size: .86rem; color: var(--ink); }
 .notes dd { margin: .2rem 0 0; font-size: .82rem; line-height: 1.6; color: var(--soft); }
 [dir="rtl"] .notes dd { font-size: .86rem; line-height: 1.8; }
+
+/* ===================================================== legal pages + footer legal links */
+.legal { padding: 3rem 0 4.5rem; }
+.legal-grid { display: grid; gap: 2rem; }
+@media (min-width: 960px) { .legal-grid { grid-template-columns: 240px 1fr; gap: 3.5rem; align-items: start; } }
+.legal-toc { min-width: 0; }
+@media (min-width: 960px) { .legal-toc { position: sticky; top: 96px; } }
+.legal-toc ul { display: grid; gap: .2rem; margin-top: .8rem; }
+.legal-toc a { display: block; padding: .5rem .75rem; border-radius: 10px; color: var(--soft); text-decoration: none; font-weight: 600; font-size: .95rem; }
+.legal-toc a:hover { background: var(--surface-2); color: var(--ink); }
+.legal-toc a[aria-current="page"] { background: var(--brand-soft); color: var(--brand); }
+.legal-back { display: inline-block; margin-top: 1rem; font-size: .9rem; }
+.legal-doc { min-width: 0; max-width: 46rem; }
+.legal-doc h1 { font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 600; }
+.legal-meta { margin-top: .6rem; color: var(--soft); font-size: .9rem; }
+.legal-doc .lead { margin-top: 1.2rem; }
+.legal-doc section { margin-top: 2rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.legal-doc h2 { font-size: 1.25rem; font-weight: 600; }
+.legal-doc p { margin-top: .7rem; color: var(--ink); line-height: 1.75; }
+[dir="rtl"] .legal-doc p { line-height: 1.95; }
+
+.legal-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 2rem;
+  padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.legal-links ul { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; }
+.legal-links a { color: var(--ink); font-weight: 600; font-size: .9rem; text-decoration: none; }
+.legal-links a:hover { color: var(--brand); text-decoration: underline; }
+.legal-links p { color: var(--soft); font-size: .86rem; }
+.legal-links p a { font-weight: 600; }
+
+/* ===================================================== predictions + added value + new features */
+.pred { background: radial-gradient(60rem 28rem at 15% 0%, color-mix(in srgb, var(--brand-2) 10%, transparent), transparent 70%); }
+.pred-split { display: grid; gap: 1.5rem; margin-bottom: 1.5rem; }
+.pred-split > * { min-width: 0; }
+@media (min-width: 960px) { .pred-split { grid-template-columns: 1.25fr 1fr; align-items: stretch; } }
+.pred-chart { margin: 0; padding: 1.2rem; border-radius: 22px; background: #071228; border: 1px solid rgba(111,182,255,.22); box-shadow: var(--shadow-2); color: #cfe0fb; }
+.pred-chart svg { width: 100%; height: auto; aspect-ratio: 600 / 250; display: block; }
+[dir="rtl"] .pred-chart svg { transform: scaleX(-1); }
+.pred-chart .grid line { stroke: rgba(150,190,255,.12); stroke-width: 1; }
+.pred-chart .today { stroke: rgba(255,255,255,.35); stroke-dasharray: 3 5; }
+.pred-chart .band { fill: rgba(255,154,74,.16); }
+.pred-chart .hist { fill: none; stroke: #4aa3ff; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.pred-chart .fore { fill: none; stroke: #ff9a4a; stroke-width: 3.5; stroke-dasharray: 9 7; stroke-linecap: round; }
+.pred-chart .limit { stroke: #ff6b5e; stroke-width: 1.5; stroke-dasharray: 2 4; }
+.pred-chart .hit { fill: #ff6b5e; }
+.js .pred-chart.reveal .hist { stroke-dasharray: 420; stroke-dashoffset: 420; transition: stroke-dashoffset 1.4s ease .2s; }
+.js .pred-chart.reveal.in .hist { stroke-dashoffset: 0; }
+.js .pred-chart.reveal .band, .js .pred-chart.reveal .fore, .js .pred-chart.reveal .hit { opacity: 0; transition: opacity .8s ease 1.4s; }
+.js .pred-chart.reveal.in .band, .js .pred-chart.reveal.in .fore, .js .pred-chart.reveal.in .hit { opacity: 1; }
+.pred-chart .hit { animation: pulse-hit 1.6s ease-in-out infinite; transform-origin: 561px 205px; }
+@keyframes pulse-hit { 50% { transform: scale(1.5); opacity: .6; } }
+.pred-chart figcaption { margin-top: .8rem; display: grid; gap: .5rem; font-size: .82rem; color: #9fb4d6; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
+.legend li { display: inline-flex; align-items: center; gap: .4rem; color: #dbe7fb; font-weight: 600; }
+.legend i { width: 18px; height: 4px; border-radius: 3px; display: inline-block; }
+.l-hist { background: #4aa3ff; } .l-fore { background: repeating-linear-gradient(90deg, #ff9a4a 0 6px, transparent 6px 10px); }
+.l-band { background: rgba(255,154,74,.35); height: 10px !important; } .l-limit { background: #ff6b5e; height: 2px !important; }
+.pred-trust { padding: 1.4rem; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.pred-trust h3 { font-size: 1.2rem; }
+.pred-trust ul { display: grid; gap: .7rem; margin-top: 1rem; }
+.pred-trust li { display: flex; gap: .6rem; align-items: flex-start; color: var(--ink); font-size: .96rem; }
+.pred-trust li .ico { color: var(--ok); margin-top: .2rem; }
+.pred .note, .value .note { margin-top: 1.1rem; font-size: .9rem; color: var(--soft); padding-inline-start: 1rem; border-inline-start: 3px solid var(--orange); }
+.pred-card { display: flex; flex-direction: column; gap: .5rem; }
+.pred-top { display: flex; align-items: center; gap: .7rem; }
+.pred-top h3 { margin: 0; }
+.pred-card p { margin: 0; }
+.pred-value { margin-top: auto !important; padding-top: .7rem; border-top: 1px dashed var(--line-2); color: var(--ink) !important; font-size: .92rem; }
+.pred-value b { color: var(--brand); }
+
+.value-list { display: grid; gap: 1rem; }
+@media (min-width: 700px) { .value-list { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .value-list { grid-template-columns: repeat(3, 1fr); } }
+.value-list li { display: flex; gap: 1rem; padding: 1.3rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.value-list h3 { font-size: 1.08rem; }
+.value-list p { color: var(--soft); margin-top: .35rem; font-size: .95rem; }
+
+.card.newf { position: relative; }
+.card.newf .tag { position: absolute; top: 1.2rem; inset-inline-end: 1.2rem; }
+.tag-new { background: var(--brand-soft); color: var(--brand); }
+.soon-block.later { margin-top: 2.5rem; }

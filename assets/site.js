@@ -141,7 +141,7 @@
 
   // Reveal sections as they enter the view (content stays readable at rest)
   if (reduce || !('IntersectionObserver' in window)) return;
-  var targets = document.querySelectorAll('.sec-head, .card, .steps li, .questions li, .roles li, .sec-list li, .psteps li, .faq details, .table-wrap, .deploy, .photo, .flow-visual, .tour-box');
+  var targets = document.querySelectorAll('.sec-head, .card, .steps li, .questions li, .roles li, .sec-list li, .psteps li, .faq details, .table-wrap, .deploy, .photo, .flow-visual, .tour-box, .pred-chart');
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
@@ -154,6 +154,7 @@
 // the finished part of the line runs like a conveyor, and the readout shows the station and how far along you are.
 // Click a station to go there. Without JS (or on narrow screens) the normal, brand-coloured scrollbar is used.
 (function () {
+  if (document.body && document.body.hasAttribute('data-no-rail')) return;  // e.g. the legal pages
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var wide = window.matchMedia('(min-width: 1320px)');
@@ -248,7 +249,7 @@
   }
 
   function setup() {
-    if (wide.matches) {
+    if (wide.matches && !document.body.hasAttribute('data-no-rail')) {
       root.classList.add('has-rail');
       build();
     } else {
