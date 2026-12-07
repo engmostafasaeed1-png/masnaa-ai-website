@@ -1,0 +1,86 @@
+/* ===================================================== production-line scroll indicator + brand scrollbar */
+/* Normal scrollbar in brand colours (phones, small laptops, and inner scroll areas) */
+html { scrollbar-color: #1a8cff var(--surface-2); scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--surface-2); }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #1a8cff, #0b6fd8 70%, #ea7316); border-radius: 10px; border: 2px solid var(--surface-2); }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #4aa3ff, #1a8cff 70%, #ff9a4a); }
+
+/* Desktop: the production line replaces the page scrollbar */
+html.has-rail { scrollbar-width: none; }
+html.has-rail::-webkit-scrollbar { display: none; }
+
+.line-rail { position: fixed; z-index: 45; top: 92px; bottom: 28px; inset-inline-end: 22px; width: 40px; }
+.line-track { position: absolute; inset: 0 8px; border-radius: 999px; overflow: visible;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 13px, rgba(120,150,200,.18) 13px 14px),
+    linear-gradient(90deg, rgba(10,31,68,.85), rgba(19,36,74,.92) 50%, rgba(10,31,68,.85));
+  border: 1px solid rgba(111,182,255,.22); box-shadow: inset 0 0 12px rgba(0,0,0,.45), 0 8px 24px rgba(5,12,26,.25); }
+/* the finished part of the line runs like a conveyor */
+.line-fill { position: absolute; inset: 0 0 auto 0; height: 0; border-radius: 999px;
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.0) 0 8px, rgba(255,255,255,.28) 8px 10px, rgba(255,255,255,0) 10px 16px),
+    linear-gradient(180deg, #0b6fd8, #1a8cff 70%, #4aa3ff);
+  background-size: 100% 16px, 100% 100%;
+  box-shadow: 0 0 14px rgba(26,140,255,.55); }
+.line-rail.moving .line-fill { animation: belt .5s linear infinite; }
+@keyframes belt { to { background-position: 0 16px, 0 0; } }
+
+/* stations: one per page section, placed where the section starts */
+.line-station { position: absolute; inset-inline-start: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; padding: 0;
+  display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
+[dir="rtl"] .line-station { transform: translate(50%, -50%); }
+.line-station i { width: 12px; height: 12px; border-radius: 3px; transform: rotate(45deg); background: #13244a;
+  border: 2px solid rgba(111,182,255,.55); transition: background .3s, border-color .3s, box-shadow .3s; }
+.line-station.done i { background: #4fd08f; border-color: #4fd08f; }
+.line-station.now i { background: #ea7316; border-color: #ffb27a; box-shadow: 0 0 0 5px rgba(234,115,22,.25); }
+.line-station:focus-visible { outline: 2px solid #4aa3ff; outline-offset: 2px; border-radius: 8px; }
+.line-tip { position: absolute; inset-inline-end: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap;
+  padding: .3rem .65rem; border-radius: 8px; font: 600 .78rem var(--font-body); color: #eaf2ff; background: rgba(10,31,68,.92);
+  border: 1px solid rgba(111,182,255,.3); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.line-station:hover .line-tip, .line-station:focus-visible .line-tip { opacity: 1; }
+
+/* the gripper (from the logo) travels down the line */
+.line-head { position: absolute; top: -18px; left: 50%; width: 46px; height: 46px; pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(5,12,26,.45)); transition: transform .12s linear; }
+.line-head svg { width: 100%; height: 100%; display: block; }
+.line-rail.moving .line-head svg { animation: grip .5s ease-in-out infinite alternate; }
+@keyframes grip { to { transform: translateY(2px) scaleX(.94); } }
+
+/* readout next to the gripper: progress and current station */
+.line-readout { position: absolute; top: 4px; inset-inline-end: calc(100% + 4px); display: grid; justify-items: end; gap: 1px;
+  pointer-events: none; transition: transform .12s linear; white-space: nowrap; }
+.line-readout b { font: 700 .82rem var(--font-mono); color: var(--ink); direction: ltr; }
+.line-readout span { font: 600 .7rem var(--font-body); color: var(--soft); text-transform: uppercase; letter-spacing: .06em; max-width: 13rem;
+  overflow: hidden; text-overflow: ellipsis; }
+[dir="rtl"] .line-readout span { text-transform: none; letter-spacing: 0; font-size: .76rem; }
+.line-readout { opacity: .0; }
+.line-rail:hover .line-readout, .line-rail.moving .line-readout { opacity: 1; }
+.line-readout { transition: transform .12s linear, opacity .3s; }
+
+@media (max-width: 1319px) { .line-rail { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .line-rail.moving .line-fill, .line-rail.moving .line-head svg { animation: none; }
+  .line-head, .line-readout { transition: none; }
+}
+
+/* the top progress bar is only needed where the production line is not shown */
+html.has-rail .scroll-progress { display: none; }
+/* readable over photos and in both themes */
+.line-readout { padding: .35rem .6rem; border-radius: 10px; background: rgba(10,31,68,.9); border: 1px solid rgba(111,182,255,.3);
+  box-shadow: 0 6px 18px rgba(5,12,26,.3); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.line-readout b { color: #ffffff; }
+.line-readout span { color: #b6c6e2; }
+
+/* ===================================================== footer: important notes (disclaimers) */
+.notes { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 1.6rem; }
+.notes h2 { font-size: 1.05rem; font-weight: 600; display: flex; align-items: center; gap: .55rem; }
+.notes h2::before { content: "i"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--brand-soft); color: var(--brand); font: 700 .8rem var(--font-head); }
+.notes-grid { margin: 1rem 0 0; display: grid; gap: .9rem 2rem; }
+@media (min-width: 760px) { .notes-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .notes-grid { grid-template-columns: repeat(3, 1fr); } }
+.notes-grid > div { min-width: 0; }
+.notes dt { font-weight: 600; font-size: .86rem; color: var(--ink); }
+.notes dd { margin: .2rem 0 0; font-size: .82rem; line-height: 1.6; color: var(--soft); }
+[dir="rtl"] .notes dd { font-size: .86rem; line-height: 1.8; }

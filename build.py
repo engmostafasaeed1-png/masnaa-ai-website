@@ -1,0 +1,464 @@
+"""Build the Masnaa AI static website.
+
+    python build.py            -> writes dist/ (index.html = English, ar/index.html = Arabic)
+
+Text lives in src/content.py; styles and script in assets/. No tracking, no external requests.
+Needs Python 3.10+, Pillow (logos to WebP) and fontTools + brotli (font subsets to WOFF2).
+"""
+from __future__ import annotations
+
+import html
+import shutil
+import sys
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+from content import AR, CONTACT_EMAIL, EN, SITE_URL  # noqa: E402
+
+DIST = ROOT / "dist"
+ASSETS = ROOT / "assets"
+
+e = html.escape
+
+# Simple line icons (24x24, stroke = currentColor).
+ICONS = {
+    "chat": '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    "gauge": '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.4"/>',
+    "calendar": '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3"/>',
+    "wrench": '<path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L11 18.8a2 2 0 0 1-2.8-2.8l8.4-8.4"/><path d="M14.5 5.5 17 3l1 3 3 1-2.5 2.5"/>',
+    "truck": '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+    "box": '<path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
+    "mic": '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',
+    "search": '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+    "route": '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    "chart": '<path d="M4 20h16M7 16v-4M12 16V7M17 16v-7"/>',
+    "target": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
+    "spark": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    "check": '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    "user-x": '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 8l5 5M21 8l-5 5"/>',
+    "users": '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+    "eye": '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    "list": '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
+    "shield": '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12h6"/>',
+    "server": '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/>',
+    "cpu": '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+    "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    "moon": '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+}
+
+
+def icon(name: str, cls: str = "ico") -> str:
+    return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{ICONS[name]}</svg>')
+
+
+def logo(p: str, variant: str, cls: str, alt: str, eager: bool = False) -> str:
+    """Light and on-dark logo; CSS shows the one that matches the theme."""
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    w, h = (404, 120) if variant == "compact" else (404, 120)
+    name = "masnaa-logo-compact" if variant == "compact" else "masnaa-logo"
+    return (f'<span class="{cls}">'
+            f'<img class="on-light" src="{p}assets/brand/{name}.webp" width="{w}" height="{h}" alt="{e(alt)}" {load} decoding="async">'
+            f'<img class="on-dark" src="{p}assets/brand/{name}-on-dark.webp" width="{w}" height="{h}" alt="" {load} decoding="async">'
+            f'</span>')
+
+
+def pic(p: str, name: str, alt: str, cls: str = "", sizes: str = "100vw", eager: bool = False) -> str:
+    """Responsive WebP picture (800 and 1600 px wide versions made by build_images)."""
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    w, h = IMG_SIZES.get(name, (1600, 900))
+    return (f'<img class="{cls}" src="{p}assets/img/{name}-1600.webp" '
+            f'srcset="{p}assets/img/{name}-800.webp 800w, {p}assets/img/{name}-1600.webp 1600w" sizes="{sizes}" '
+            f'width="{w}" height="{h}" alt="{e(alt)}" {load} decoding="async">')
+
+
+IMG_SIZES: dict[str, tuple[int, int]] = {}  # filled by build_images
+
+
+def mail_href(c: dict) -> str:
+    if not CONTACT_EMAIL:
+        return ""
+    return f"mailto:{CONTACT_EMAIL}?subject={quote(c['pilot']['mail_subject'])}"
+
+
+def section_head(kicker: str, title: str, lead: str = "", hid: str = "") -> str:
+    out = f'<p class="kicker">{e(kicker)}</p><h2 id="{hid}">{e(title)}</h2>'
+    if lead:
+        out += f'<p class="lead">{e(lead)}</p>'
+    return f'<header class="sec-head">{out}</header>'
+
+
+def page(c: dict, p: str, other_href: str, self_path: str, other_path: str) -> str:
+    n, h, m = c["nav"], c["hero"], c["mock"]
+    rtl = c["dir"] == "rtl"
+    alt = "Masnaa AI | مصنع AI"
+    mh = mail_href(c)
+
+    def cta(label: str, cls: str = "btn btn-primary") -> str:
+        if mh:
+            return f'<a class="{cls}" href="{e(mh)}">{icon("mail")}<span>{e(label)}</span></a>'
+        return f'<a class="{cls}" href="#pilot">{e(label)}</a>'
+
+    # ---- head ----
+    canonical = ""
+    if SITE_URL:
+        base = SITE_URL.rstrip("/")
+        canonical = (f'<link rel="canonical" href="{base}{self_path}">'
+                     f'<link rel="alternate" hreflang="en" href="{base}/">'
+                     f'<link rel="alternate" hreflang="ar" href="{base}/ar/">'
+                     f'<link rel="alternate" hreflang="x-default" href="{base}/">')
+    head = f"""<!doctype html>
+<html lang="{c['lang']}" dir="{c['dir']}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(c['meta']['title'])}</title>
+<meta name="description" content="{e(c['meta']['description'])}">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f8fc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#060e1c" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="{e(c['meta']['title'])}">
+<meta property="og:description" content="{e(c['meta']['description'])}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="{'ar_EG' if rtl else 'en_US'}">
+{canonical}
+<link rel="icon" type="image/png" sizes="64x64" href="{p}assets/brand/favicon.png">
+<link rel="preload" href="{p}assets/fonts/{'plex-arabic-400' if rtl else 'readex'}.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{p}assets/site.css">
+<script>(function(){{try{{var t=localStorage.getItem('masnaa-theme');}}catch(_){{}}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}})();</script>
+<script src="{p}assets/site.js" defer></script>
+</head>"""
+
+    # ---- header ----
+    n = {**n, "tour": c["tour"]["kicker"]}
+    links = [("how", "#how"), ("tour", "#tour"), ("features", "#features"),
+             ("integrations", "#integrations"), ("security", "#security"), ("faq", "#faq")]
+    nav_items = "".join(f'<li><a href="{href}">{e(n[k])}</a></li>' for k, href in links)
+    header = f"""<a class="skip" href="#main">{e(c['skip'])}</a>
+<header class="site-header" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="{e(alt)}">{logo(p, 'compact', 'logo', alt, eager=True)}</a>
+    <nav class="nav" id="site-nav" aria-label="{e(n['menu'])}">
+      <ul>{nav_items}</ul>
+    </nav>
+    <div class="tools">
+      <a class="tool lang" href="{other_href}" hreflang="{'en' if rtl else 'ar'}" lang="{'en' if rtl else 'ar'}" title="{e(n['lang_title'])}">{icon('globe')}<span>{e(n['lang_label'])}</span></a>
+      <button class="tool theme" type="button" data-theme-toggle aria-label="{e(n['theme'])}" title="{e(n['theme'])}">{icon('sun', 'ico i-sun')}{icon('moon', 'ico i-moon')}</button>
+      {cta(n['cta'], 'btn btn-primary btn-sm hide-sm')}
+      <button class="tool menu-btn" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="{e(n['menu'])}">{icon('menu')}</button>
+    </div>
+  </div>
+</header>"""
+
+    # ---- hero ----
+    chips = "".join(f'<li>{e(x)}</li>' for x in h["chips"])
+    rows = "".join(
+        f'<li><span class="mono">{e(o)}</span><span class="why">{e(w)}</span>'
+        f'<span class="meter" style="--v:{pc}"><i></i></span><b class="mono">{e(pc)}</b></li>'
+        for o, w, pc in m["rows"])
+    mx, im = c["mock_extra"], c["img"]
+    ticker_items = "".join(f'<li>{icon("chat", "ico")}<span>{e(q)}</span></li>' for q in c["ticker"])
+    hero = f"""<section class="hero" id="product" aria-labelledby="hero-title">
+  <div class="hero-bg" aria-hidden="true">{pic(p, 'hero-plant', '', 'hero-img', eager=True)}</div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>{e(h['eyebrow'])}</p>
+      <h1 id="hero-title">{e(h['title'])}</h1>
+      <p class="hero-lead">{e(h['lead'])}</p>
+      <div class="actions">{cta(h['cta'])}<a class="btn btn-ghost" href="#how">{e(h['cta2'])}{icon('arrow', 'ico flip')}</a></div>
+      <ul class="chips">{chips}</ul>
+    </div>
+    <figure class="mock" aria-label="{e(m['label'])}" data-mock>
+      <figcaption class="mock-label">{e(m['label'])}</figcaption>
+      <div class="mock-body">
+        <p class="bubble q" data-step="q" data-text="{e(m['q'])}">{e(m['q'])}</p>
+        <p class="typing" data-step="typing" hidden><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>{e(mx['typing'])}</p>
+        <div class="bubble a" data-step="a">
+          <p>{e(m['a'])}</p>
+          <p class="risk-h">{e(m['risk'])}</p>
+          <ul class="risk">{rows}</ul>
+        </div>
+        <div class="proposal" data-step="prop">
+          <div><p class="prop-t">{e(m['prop_title'])}</p><p class="prop-n" data-note="{e(m['prop_note'])}" data-done="{e(mx['approved'])}">{e(m['prop_note'])}</p></div>
+          <div class="prop-b"><span class="fake-btn ok">{e(m['approve'])}</span><span class="fake-btn">{e(m['reject'])}</span></div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+<section class="ticker" aria-label="{e(c['ticker_label'])}">
+  <div class="ticker-track"><ul>{ticker_items}</ul><ul aria-hidden="true">{ticker_items}</ul></div>
+</section>"""
+
+    # ---- problem ----
+    pr = c["problem"]
+    qs = "".join(f'<li><span class="qmark" aria-hidden="true">?</span>{e(q)}</li>' for q in pr["questions"])
+    problem = f"""<section class="sec problem" aria-labelledby="problem-title"><div class="wrap">
+  <div class="split">
+    <div class="split-text">
+      {section_head(pr['kicker'], pr['title'], pr['lead'], 'problem-title')}
+      <ul class="questions">{qs}</ul>
+      <p class="close-line">{e(pr['close'])}</p>
+    </div>
+    <figure class="photo tall parallax">{pic(p, 'control-room', im['problem'], sizes='(min-width: 960px) 45vw, 100vw')}</figure>
+  </div>
+</div></section>"""
+
+    # ---- how ----
+    hw = c["how"]
+    steps = "".join(f'<li><span class="num" aria-hidden="true">{i}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>'
+                    for i, (t, d) in enumerate(hw["steps"], 1))
+    how = f"""<section class="sec alt" id="how" aria-labelledby="how-title"><div class="wrap">
+  {section_head(hw['kicker'], hw['title'], '', 'how-title')}
+  <ol class="steps">{steps}</ol>
+</div></section>"""
+
+    # ---- product tour (real screenshots, demo data) ----
+    tr = c["tour"]
+    lang = c["lang"]
+    tabs = "".join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="panel-{k}" aria-selected="{"true" if i == 0 else "false"}" '
+                   f'tabindex="{0 if i == 0 else -1}" class="tour-tab"><span>{e(t)}</span><i class="tour-prog" aria-hidden="true"></i></button>'
+                   for i, (k, t, d) in enumerate(tr["tabs"]))
+    panels = "".join(
+        f'<div class="tour-panel" role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}"{"" if i == 0 else " hidden"}>'
+        f'<div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>Masnaa AI · {e(t)}</span></div>'
+        f'{pic(p, f"shot-{k}-{lang}", t + " — " + tr["badge"], "shot", "(min-width: 1180px) 1100px, 100vw")}</div>'
+        f'<p class="tour-cap">{e(d)}</p></div>'
+        for i, (k, t, d) in enumerate(tr["tabs"]))
+    tour = f"""<section class="sec tour" id="tour" aria-labelledby="tour-title"><div class="wrap">
+  {section_head(tr['kicker'], tr['title'], tr['lead'], 'tour-title')}
+  <div class="tour-box" data-tour data-play="{e(tr['play'])}" data-pause="{e(tr['auto'])}">
+    <div class="tour-top"><span class="live-badge"><span class="dot" aria-hidden="true"></span>{e(tr['badge'])}</span>
+      <button type="button" class="tool tour-toggle" aria-pressed="false">{e(tr['auto'])}</button></div>
+    <div class="tour-tabs" role="tablist" aria-label="{e(tr['title'])}">{tabs}</div>
+    {panels}
+  </div>
+</div></section>"""
+
+    # ---- features ----
+    f = c["features"]
+    cards = ""
+    area_imgs = ["floor-tablet", "planning-tablet", "production-lathe", "maintenance-motor", "suppliers-containers", "warehouse-pallets"]
+    for n_area, (ic, title, st, items) in enumerate(f["areas"]):
+        li = "".join(f"<li>{e(x)}</li>" for x in items)
+        cards += (f'<article class="card feat"><figure class="card-media">{pic(p, area_imgs[n_area], im["areas"][n_area], sizes="(min-width: 1024px) 380px, (min-width: 700px) 50vw, 100vw")}</figure>'
+                  f'<div class="card-top">{icon(ic, "ico big")}'
+                  f'<span class="tag tag-{st}">{e(f[st])}</span></div><h3>{e(title)}</h3><ul class="ticks">{li}</ul></article>')
+    soon = "".join(f'<article class="card soon">{icon(ic, "ico big")}<span class="tag tag-soon">{e(f["soon"])}</span>'
+                   f'<h3>{e(t)}</h3><p>{e(d)}</p></article>' for ic, t, d in f["soon_items"])
+    features = f"""<section class="sec" id="features" aria-labelledby="features-title"><div class="wrap">
+  {section_head(f['kicker'], f['title'], f['lead'], 'features-title')}
+  <div class="grid g3">{cards}</div>
+  <div class="soon-block">
+    <h3 class="sub-h">{e(f['soon_title'])}</h3>
+    <p class="lead">{e(f['soon_lead'])}</p>
+    <div class="grid g3">{soon}</div>
+  </div>
+</div></section>"""
+
+    # ---- roles ----
+    r = c["roles"]
+    roles = "".join(f'<li><h3>{e(t)}</h3><p>{e(d)}</p></li>' for t, d in r["items"])
+    roles = f"""<section class="sec alt" aria-labelledby="roles-title"><div class="wrap">
+  {section_head(r['kicker'], r['title'], '', 'roles-title')}
+  <figure class="photo wide parallax">{pic(p, 'team-machines', im['team'], sizes='(min-width: 1180px) 1180px, 100vw')}</figure>
+  <ul class="roles">{roles}</ul>
+</div></section>"""
+
+    # ---- integrations ----
+    it = c["integrations"]
+    ints = "".join(f'<article class="card erp"><div class="card-top"><h3 dir="ltr">{e(nm)}</h3>'
+                   f'<span class="tag tag-{"now" if i == 0 else ("demo" if i == 3 else "test")}">{e(stt)}</span></div><p>{e(d)}</p></article>'
+                   for i, (nm, stt, d) in enumerate(it["items"]))
+    integrations = f"""<section class="sec" id="integrations" aria-labelledby="int-title"><div class="wrap">
+  {section_head(it['kicker'], it['title'], it['lead'], 'int-title')}
+  <figure class="flow-visual">
+    {pic(p, 'data-flow', im['flow'], 'flow-img', '(min-width: 1180px) 1180px, 100vw')}
+    <div class="flow" aria-hidden="true">
+      <span class="node">ERP</span><span class="wire"></span><span class="node core">{'مصنع AI' if rtl else 'Masnaa AI'}</span><span class="wire"></span><span class="node">{'المعتمِد' if rtl else 'Approver'}</span>
+    </div>
+  </figure>
+  <div class="grid g4">{ints}</div>
+  <div class="card ai-card">{icon('cpu', 'ico big')}<div><h3>{e(it['ai_title'])}</h3><p>{e(it['ai_text'])}</p></div></div>
+</div></section>"""
+
+    # ---- security ----
+    s = c["security"]
+    sec_items = "".join(f'<li>{icon(ic, "ico big")}<div><h3>{e(t)}</h3><p>{e(d)}</p></div></li>' for ic, t, d in s["items"])
+    security = f"""<section class="sec dark-band" id="security" aria-labelledby="sec-title"><div class="wrap">
+  {section_head(s['kicker'], s['title'], s['lead'], 'sec-title')}
+  <ul class="sec-list">{sec_items}</ul>
+  <div class="deploy">{icon('server', 'ico big')}<div><h3>{e(s['deploy_title'])}</h3><p>{e(s['deploy_text'])}</p></div></div>
+  <p class="note">{e(s['honest'])}</p>
+</div></section>"""
+
+    # ---- status ----
+    stt = c["status"]
+    trs = "".join(f'<tr><th scope="row">{e(a)}</th><td><span class="pill pill-{k}">{e(stt["labels"][k])}</span></td><td>{e(nt)}</td></tr>'
+                  for a, k, nt in stt["rows"])
+    cols = "".join(f'<th scope="col">{e(x)}</th>' for x in stt["cols"])
+    status = f"""<section class="sec" id="status" aria-labelledby="status-title"><div class="wrap narrow">
+  {section_head(stt['kicker'], stt['title'], stt['lead'], 'status-title')}
+  <div class="table-wrap"><table class="status"><thead><tr>{cols}</tr></thead><tbody>{trs}</tbody></table></div>
+</div></section>"""
+
+    # ---- pilot ----
+    pl = c["pilot"]
+    psteps = "".join(f'<li><span class="num" aria-hidden="true">{i}</span><div><h3>{e(t)}</h3><p>{e(d)}</p></div></li>'
+                     for i, (t, d) in enumerate(pl["steps"], 1))
+    pilot_cta = (f'<a class="btn btn-primary btn-lg" href="{e(mh)}">{icon("mail")}<span>{e(pl["cta"])}</span></a>'
+                 f'<p class="mail" dir="ltr">{e(CONTACT_EMAIL)}</p>') if mh else \
+        f'<span class="btn btn-primary btn-lg is-disabled" aria-disabled="true">{icon("mail")}<span>{e(pl["cta"])}</span></span><p class="mail">{e(pl["placeholder"])}</p>'
+    pilot = f"""<section class="sec pilot" id="pilot" aria-labelledby="pilot-title">
+  <div class="pilot-bg" aria-hidden="true">{pic(p, 'hero-factory', '', 'pilot-img')}</div>
+  <div class="wrap">
+  <div class="pilot-box">
+    <div>{section_head(pl['kicker'], pl['title'], pl['lead'], 'pilot-title')}<div class="pilot-cta">{pilot_cta}</div></div>
+    <ol class="psteps">{psteps}</ol>
+  </div>
+</div></section>"""
+
+    # ---- faq ----
+    fq = c["faq"]
+    qa = "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in fq["items"])
+    faq = f"""<section class="sec alt" id="faq" aria-labelledby="faq-title"><div class="wrap narrow">
+  {section_head(fq['kicker'], fq['title'], '', 'faq-title')}
+  <div class="faq">{qa}</div>
+</div></section>"""
+
+    # ---- footer ----
+    ft = c["footer"]
+    footer = f"""<footer class="site-footer"><div class="wrap foot">
+  <div class="foot-brand">{logo(p, 'full', 'logo logo-foot', alt)}<p>{e(ft['about'])} {e(ft['pilot'])}</p></div>
+  <ul class="foot-links">{nav_items}<li><a href="#notes">{e(c['notes']['link'])}</a></li><li><a href="{other_href}" lang="{'en' if rtl else 'ar'}">{e(ft['lang_label'])}</a></li></ul>
+  <section class="notes" id="notes" aria-labelledby="notes-title">
+    <h2 id="notes-title">{e(c['notes']['title'])}</h2>
+    <dl class="notes-grid">{''.join(f'<div><dt>{e(t)}</dt><dd>{e(d)}</dd></div>' for t, d in c['notes']['items'])}</dl>
+  </section>
+  <p class="rights">{e(ft['rights'])}</p>
+</div></footer>"""
+
+    body = f"""<body>
+{header}
+<main id="main">
+{hero}
+{problem}
+{how}
+{tour}
+{features}
+{roles}
+{integrations}
+{security}
+{status}
+{pilot}
+{faq}
+</main>
+{footer}
+</body>
+</html>
+"""
+    return head + "\n" + body
+
+
+# ---------------------------------------------------------------- assets
+
+def all_text() -> str:
+    parts: list[str] = []
+
+    def walk(x):
+        if isinstance(x, str):
+            parts.append(x)
+        elif isinstance(x, dict):
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, (list, tuple)):
+            for v in x:
+                walk(v)
+    walk(EN)
+    walk(AR)
+    return "".join(parts)
+
+
+def build_fonts(out: Path) -> None:
+    """Subset the bundled fonts to the characters the site uses (plus ASCII) and save as WOFF2."""
+    from fontTools import subset
+
+    text = all_text() + "".join(chr(i) for i in range(32, 127)) + "©—–•…“”‘’«»٠١٢٣٤٥٦٧٨٩،؟؛"
+    jobs = [("IBMPlexSansArabic-Regular.ttf", "plex-arabic-400.woff2"),
+            ("IBMPlexSansArabic-SemiBold.ttf", "plex-arabic-600.woff2"),
+            ("ReadexPro.ttf", "readex.woff2")]
+    for src, dst in jobs:
+        opts = subset.Options()
+        opts.flavor = "woff2"
+        opts.layout_features = ["*"]
+        opts.name_IDs = ["*"]
+        font = subset.load_font(str(ASSETS / "fonts" / src), opts)
+        sub = subset.Subsetter(opts)
+        sub.populate(text=text)
+        sub.subset(font)
+        subset.save_font(font, str(out / dst), opts)
+    for lic in (ASSETS / "fonts").glob("OFL-*.txt"):
+        shutil.copy2(lic, out / lic.name)
+
+
+def build_images(out: Path) -> None:
+    from PIL import Image
+
+    for name in ("masnaa-logo", "masnaa-logo-on-dark", "masnaa-logo-compact", "masnaa-logo-compact-on-dark"):
+        im = Image.open(ASSETS / "brand" / f"{name}.png").convert("RGBA")
+        im = im.resize((404, round(im.height * 404 / im.width)), Image.LANCZOS)
+        im.save(out / f"{name}.webp", "WEBP", quality=90, method=6)
+    # favicon: the robot arm part of the compact logo
+    im = Image.open(ASSETS / "brand" / "masnaa-logo.png").convert("RGBA")
+    arm = im.crop((0, 0, 240, 240)).resize((64, 64), Image.LANCZOS)
+    arm.save(out / "favicon.png")
+
+
+def build_photos(out: Path) -> None:
+    """Photos, AI images and product screenshots -> WebP at 800 and 1600 px wide."""
+    from PIL import Image
+
+    out.mkdir(parents=True, exist_ok=True)
+    sources = [*(ASSETS / "photos" / "stock").glob("*.jpg"), *(ASSETS / "photos" / "ai").glob("*.png")]
+    sources += [(f, "shot-" + f.stem) for f in (ASSETS / "shots").glob("*.png")]
+    for item in sources:
+        src, name = item if isinstance(item, tuple) else (item, item.stem)
+        im = Image.open(src).convert("RGB")
+        for w in (800, 1600):
+            r = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if im.width > w else im
+            r.save(out / f"{name}-{w}.webp", "WEBP", quality=80 if name.startswith("shot-") else 74, method=6)
+        IMG_SIZES[name] = (1600, round(im.height * 1600 / im.width))
+
+
+def main() -> None:
+    DIST.mkdir(exist_ok=True)
+    for child in DIST.iterdir():  # empty, but keep the folder (a preview server may be serving it)
+        shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink()  # OneDrive may lock folders
+    (DIST / "ar").mkdir(parents=True, exist_ok=True)
+    for sub in ("fonts", "brand"):
+        (DIST / "assets" / sub).mkdir(parents=True, exist_ok=True)
+    css_parts = ("site.css", "motion.css", "rail.css")
+    (DIST / "assets" / "site.css").write_text("\n".join((ASSETS / f).read_text(encoding="utf-8") for f in css_parts), encoding="utf-8")
+    js_parts = ("site.js", "rail.js")
+    (DIST / "assets" / "site.js").write_text("\n".join((ASSETS / f).read_text(encoding="utf-8") for f in js_parts), encoding="utf-8")
+    build_fonts(DIST / "assets" / "fonts")
+    build_images(DIST / "assets" / "brand")
+    build_photos(DIST / "assets" / "img")
+    (DIST / "index.html").write_text(page(EN, "", "ar/", "/", "/ar/"), encoding="utf-8")
+    (DIST / "ar" / "index.html").write_text(page(AR, "../", "../", "/ar/", "/"), encoding="utf-8")
+    (DIST / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    if SITE_URL:  # GitHub Pages: custom domain, and serve the files as they are (no Jekyll)
+        (DIST / "CNAME").write_text(SITE_URL.split("://", 1)[-1].strip("/") + "\n", encoding="utf-8")
+        (DIST / ".nojekyll").write_text("", encoding="utf-8")
+    print("built", DIST)
+
+
+if __name__ == "__main__":
+    main()
