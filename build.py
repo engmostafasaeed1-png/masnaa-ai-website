@@ -16,6 +16,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from content import AR, CONTACT_EMAIL, EN, SITE_URL  # noqa: E402
+import legal  # noqa: E402
 
 DIST = ROOT / "dist"
 ASSETS = ROOT / "assets"
@@ -81,6 +82,41 @@ def pic(p: str, name: str, alt: str, cls: str = "", sizes: str = "100vw", eager:
 IMG_SIZES: dict[str, tuple[int, int]] = {}  # filled by build_images
 
 
+def legal_root(c: dict) -> str:
+    return "/ar/" if c["lang"] == "ar" else "/"
+
+
+def legal_footer(c: dict) -> str:
+    """Footer row: links to the legal pages, who operates the site, and the contact address."""
+    lab = legal.LABELS[c["lang"]]
+    links = "".join(f'<li><a href="{legal_root(c)}{s}/">{e(lab[s])}</a></li>' for s in legal.PAGES)
+    return (f'<nav class="legal-links" aria-label="{e(lab["legal"])}"><ul>{links}</ul>'
+            f'<p>{e(lab["operated"])} {e(lab["contact"])}: <a href="mailto:{legal.EMAIL}" dir="ltr">{legal.EMAIL}</a></p></nav>')
+
+
+def legal_page(c: dict, slug: str) -> str:
+    lang = c["lang"]
+    doc, lab = legal.DOCS[slug][lang], legal.LABELS[lang]
+    secs = "".join(f'<section><h2>{e(h)}</h2>{"".join(f"<p>{e(x)}</p>" for x in ps)}</section>' for h, ps in doc["sections"])
+    toc = "".join(f'<li><a href="{legal_root(c)}{s}/"{" aria-current=\"page\"" if s == slug else ""}>{e(lab[s])}</a></li>'
+                  for s in legal.PAGES)
+    main_html = f"""<section class="legal"><div class="wrap legal-grid">
+  <nav class="legal-toc" aria-label="{e(lab['legal'])}"><p class="kicker">{e(lab['legal'])}</p><ul>{toc}</ul>
+    <a class="legal-back" href="{legal_root(c)}">{e(lab['back'])}</a></nav>
+  <article class="legal-doc">
+    <h1>{e(doc['title'])}</h1>
+    <p class="legal-meta">{e(legal.UPDATED[lang])} · {e(legal.OPERATOR[lang])}</p>
+    <p class="lead">{e(doc['intro'])}</p>
+    {secs}
+  </article>
+</div></section>"""
+    other = "/" if lang == "ar" else "/ar/"
+    self_path = f"{legal_root(c)}{slug}/"
+    return page(c, "../../" if lang == "ar" else "../", f"{other}{slug}/", self_path, f"{other}{slug}/",
+                home=legal_root(c), main_html=main_html, title=f"{doc['title']} | {'مصنع AI' if lang == 'ar' else 'Masnaa AI'}",
+                alt_paths=(f"/{slug}/", f"/ar/{slug}/"))
+
+
 def mail_href(c: dict) -> str:
     if not CONTACT_EMAIL:
         return ""
@@ -94,7 +130,9 @@ def section_head(kicker: str, title: str, lead: str = "", hid: str = "") -> str:
     return f'<header class="sec-head">{out}</header>'
 
 
-def page(c: dict, p: str, other_href: str, self_path: str, other_path: str) -> str:
+def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
+         home: str = "", main_html: str | None = None, title: str | None = None, alt_paths: tuple[str, str] | None = None) -> str:
+    """One page. Home pages: home="" (in-page anchors). Legal pages: home="/" or "/ar/", main_html = the article."""
     n, h, m = c["nav"], c["hero"], c["mock"]
     rtl = c["dir"] == "rtl"
     alt = "Masnaa AI | مصنع AI"
@@ -103,22 +141,23 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str) -> s
     def cta(label: str, cls: str = "btn btn-primary") -> str:
         if mh:
             return f'<a class="{cls}" href="{e(mh)}">{icon("mail")}<span>{e(label)}</span></a>'
-        return f'<a class="{cls}" href="#pilot">{e(label)}</a>'
+        return f'<a class="{cls}" href="{home}#pilot">{e(label)}</a>'
 
     # ---- head ----
     canonical = ""
     if SITE_URL:
         base = SITE_URL.rstrip("/")
+        en_p, ar_p = alt_paths or ("/", "/ar/")
         canonical = (f'<link rel="canonical" href="{base}{self_path}">'
-                     f'<link rel="alternate" hreflang="en" href="{base}/">'
-                     f'<link rel="alternate" hreflang="ar" href="{base}/ar/">'
-                     f'<link rel="alternate" hreflang="x-default" href="{base}/">')
+                     f'<link rel="alternate" hreflang="en" href="{base}{en_p}">'
+                     f'<link rel="alternate" hreflang="ar" href="{base}{ar_p}">'
+                     f'<link rel="alternate" hreflang="x-default" href="{base}{en_p}">')
     head = f"""<!doctype html>
 <html lang="{c['lang']}" dir="{c['dir']}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(c['meta']['title'])}</title>
+<title>{e(title or c['meta']['title'])}</title>
 <meta name="description" content="{e(c['meta']['description'])}">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
@@ -138,9 +177,9 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str) -> s
 
     # ---- header ----
     n = {**n, "tour": c["tour"]["kicker"]}
-    links = [("how", "#how"), ("tour", "#tour"), ("features", "#features"),
-             ("integrations", "#integrations"), ("security", "#security"), ("faq", "#faq")]
-    nav_items = "".join(f'<li><a href="{href}">{e(n[k])}</a></li>' for k, href in links)
+    links = [("how", "#how"), ("pred", "#predictions"), ("tour", "#tour"), ("features", "#features"),
+             ("security", "#security"), ("faq", "#faq")]
+    nav_items = "".join(f'<li><a href="{home}{href}">{e(n[k])}</a></li>' for k, href in links)
     header = f"""<a class="skip" href="#main">{e(c['skip'])}</a>
 <header class="site-header" id="top">
   <div class="wrap bar">
@@ -220,6 +259,48 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str) -> s
   <ol class="steps">{steps}</ol>
 </div></section>"""
 
+    # ---- predictions ----
+    pd = c["pred"]
+    pcards = "".join(
+        f'<article class="card pred-card"><div class="pred-top">{icon(ic, "ico big")}<h3>{e(t)}</h3></div>'
+        f'<p>{e(d)}</p><p class="pred-value"><b>{e(pd["value_word"])}:</b> {e(v)}</p></article>'
+        for ic, t, d, v in pd["items"])
+    trust = "".join(f'<li>{icon("check", "ico")}<span>{e(x)}</span></li>' for x in pd["trust"])
+    ch = pd["chart"]
+    chart = f"""<figure class="pred-chart" aria-label="{e(ch['caption'])}">
+      <svg viewBox="0 0 600 250" role="img" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+        <g class="grid">{''.join(f'<line x1="0" x2="600" y1="{y}" y2="{y}"/>' for y in (40, 95, 150, 205))}</g>
+        <line class="today" x1="330" x2="330" y1="20" y2="230"/>
+        <polygon class="band" points="330,98 380,104 430,112 480,124 530,140 590,160 590,236 530,214 480,196 430,178 380,160 330,140"/>
+        <polyline class="hist" points="10,60 50,58 90,70 130,66 170,82 210,80 250,96 290,104 330,118"/>
+        <polyline class="fore" points="330,118 380,132 430,145 480,160 530,177 590,198"/>
+        <line class="limit" x1="0" x2="600" y1="205" y2="205"/>
+        <circle class="hit" cx="561" cy="205" r="6"/>
+      </svg>
+      <figcaption>
+        <ul class="legend"><li><i class="l-hist"></i>{e(ch['history'])}</li><li><i class="l-fore"></i>{e(ch['forecast'])}</li>
+          <li><i class="l-band"></i>{e(ch['range'])}</li><li><i class="l-limit"></i>{e(ch['limit'])}</li></ul>
+        <span>{e(ch['caption'])}</span>
+      </figcaption>
+    </figure>"""
+    predictions = f"""<section class="sec pred" id="predictions" aria-labelledby="pred-title"><div class="wrap">
+  {section_head(pd['kicker'], pd['title'], pd['lead'], 'pred-title')}
+  <div class="pred-split">
+    {chart}
+    <div class="pred-trust"><h3>{e(pd['trust_title'])}</h3><ul>{trust}</ul><p class="note">{e(pd['note'])}</p></div>
+  </div>
+  <div class="grid g3 pred-grid">{pcards}</div>
+</div></section>"""
+
+    # ---- added value ----
+    va = c["value"]
+    vcards = "".join(f'<li>{icon(ic, "ico big")}<div><h3>{e(t)}</h3><p>{e(d)}</p></div></li>' for ic, t, d in va["items"])
+    value = f"""<section class="sec alt value" id="value" aria-labelledby="value-title"><div class="wrap">
+  {section_head(va['kicker'], va['title'], va['lead'], 'value-title')}
+  <ul class="value-list">{vcards}</ul>
+  <p class="note">{e(va['note'])}</p>
+</div></section>"""
+
     # ---- product tour (real screenshots, demo data) ----
     tr = c["tour"]
     lang = c["lang"]
@@ -251,16 +332,19 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str) -> s
         cards += (f'<article class="card feat"><figure class="card-media">{pic(p, area_imgs[n_area], im["areas"][n_area], sizes="(min-width: 1024px) 380px, (min-width: 700px) 50vw, 100vw")}</figure>'
                   f'<div class="card-top">{icon(ic, "ico big")}'
                   f'<span class="tag tag-{st}">{e(f[st])}</span></div><h3>{e(title)}</h3><ul class="ticks">{li}</ul></article>')
-    soon = "".join(f'<article class="card soon">{icon(ic, "ico big")}<span class="tag tag-soon">{e(f["soon"])}</span>'
-                   f'<h3>{e(t)}</h3><p>{e(d)}</p></article>' for ic, t, d in f["soon_items"])
+    new_cards = "".join(f'<article class="card newf">{icon(ic, "ico big")}<span class="tag tag-new">{e(f["new_tag"])} · {e(f["now"])}</span>'
+                        f'<h3>{e(t)}</h3><p>{e(d)}</p></article>' for ic, t, d in f["soon_items"])
+    later = "".join(f'<article class="card soon">{icon(ic, "ico big")}<span class="tag tag-soon">{e(f["soon"])}</span>'
+                    f'<h3>{e(t)}</h3><p>{e(d)}</p></article>' for ic, t, d in f["later_items"])
     features = f"""<section class="sec" id="features" aria-labelledby="features-title"><div class="wrap">
   {section_head(f['kicker'], f['title'], f['lead'], 'features-title')}
   <div class="grid g3">{cards}</div>
   <div class="soon-block">
     <h3 class="sub-h">{e(f['soon_title'])}</h3>
     <p class="lead">{e(f['soon_lead'])}</p>
-    <div class="grid g3">{soon}</div>
+    <div class="grid g3">{new_cards}</div>
   </div>
+  {f'''<div class="soon-block later"><h3 class="sub-h">{e(f["later_title"])}</h3><div class="grid g3">{later}</div></div>''' if later else ""}
 </div></section>"""
 
     # ---- roles ----
@@ -337,13 +421,26 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str) -> s
     ft = c["footer"]
     footer = f"""<footer class="site-footer"><div class="wrap foot">
   <div class="foot-brand">{logo(p, 'full', 'logo logo-foot', alt)}<p>{e(ft['about'])} {e(ft['pilot'])}</p></div>
-  <ul class="foot-links">{nav_items}<li><a href="#notes">{e(c['notes']['link'])}</a></li><li><a href="{other_href}" lang="{'en' if rtl else 'ar'}">{e(ft['lang_label'])}</a></li></ul>
+  <ul class="foot-links">{nav_items}<li><a href="{home}#notes">{e(c['notes']['link'])}</a></li><li><a href="{other_href}" lang="{'en' if rtl else 'ar'}">{e(ft['lang_label'])}</a></li></ul>
   <section class="notes" id="notes" aria-labelledby="notes-title">
     <h2 id="notes-title">{e(c['notes']['title'])}</h2>
     <dl class="notes-grid">{''.join(f'<div><dt>{e(t)}</dt><dd>{e(d)}</dd></div>' for t, d in c['notes']['items'])}</dl>
   </section>
+  {legal_footer(c)}
   <p class="rights">{e(ft['rights'])}</p>
 </div></footer>"""
+
+    if main_html is not None:
+        return head + f"""
+<body data-no-rail>
+{header}
+<main id="main">
+{main_html}
+</main>
+{footer}
+</body>
+</html>
+"""
 
     body = f"""<body>
 {header}
@@ -351,9 +448,11 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str) -> s
 {hero}
 {problem}
 {how}
+{predictions}
 {tour}
 {features}
 {roles}
+{value}
 {integrations}
 {security}
 {status}
@@ -453,6 +552,10 @@ def main() -> None:
     build_photos(DIST / "assets" / "img")
     (DIST / "index.html").write_text(page(EN, "", "ar/", "/", "/ar/"), encoding="utf-8")
     (DIST / "ar" / "index.html").write_text(page(AR, "../", "../", "/ar/", "/"), encoding="utf-8")
+    for slug in legal.PAGES:  # legal pages: /privacy/ and /ar/privacy/ etc.
+        for c, folder in ((EN, DIST / slug), (AR, DIST / "ar" / slug)):
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "index.html").write_text(legal_page(c, slug), encoding="utf-8")
     (DIST / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     if SITE_URL:  # GitHub Pages: custom domain, and serve the files as they are (no Jekyll)
         (DIST / "CNAME").write_text(SITE_URL.split("://", 1)[-1].strip("/") + "\n", encoding="utf-8")

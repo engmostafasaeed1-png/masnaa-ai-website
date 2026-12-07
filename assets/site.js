@@ -141,7 +141,7 @@
 
   // Reveal sections as they enter the view (content stays readable at rest)
   if (reduce || !('IntersectionObserver' in window)) return;
-  var targets = document.querySelectorAll('.sec-head, .card, .steps li, .questions li, .roles li, .sec-list li, .psteps li, .faq details, .table-wrap, .deploy, .photo, .flow-visual, .tour-box');
+  var targets = document.querySelectorAll('.sec-head, .card, .steps li, .questions li, .roles li, .sec-list li, .psteps li, .faq details, .table-wrap, .deploy, .photo, .flow-visual, .tour-box, .pred-chart');
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });

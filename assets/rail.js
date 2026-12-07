@@ -3,6 +3,7 @@
 // the finished part of the line runs like a conveyor, and the readout shows the station and how far along you are.
 // Click a station to go there. Without JS (or on narrow screens) the normal, brand-coloured scrollbar is used.
 (function () {
+  if (document.body && document.body.hasAttribute('data-no-rail')) return;  // e.g. the legal pages
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var wide = window.matchMedia('(min-width: 1320px)');
@@ -97,7 +98,7 @@
   }
 
   function setup() {
-    if (wide.matches) {
+    if (wide.matches && !document.body.hasAttribute('data-no-rail')) {
       root.classList.add('has-rail');
       build();
     } else {

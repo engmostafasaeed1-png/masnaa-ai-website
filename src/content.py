@@ -496,3 +496,176 @@ AR["notes"] = {
                                "القرارات المتعلقة بالسلامة تتبع إجراءات المصنع نفسه."),
     ],
 }
+
+
+# ---------------------------------------------------------------- predictions, added value, new features (2026-12-07)
+# Source of truth: the factory agent's finished plans 2026-11-30 .. 2026-12-06 (deep investigation, SAP change log,
+# order journey, quality prediction, production analysis, optimisation adviser, ERP parity, forecast panels).
+# All built and tested on demo data only; never run at a real plant. Voice is built but waits for a live accuracy test.
+EN["pred"] = {
+    "kicker": "Predictions", "title": "See problems coming, and how sure each forecast is",
+    "lead": "Masnaa AI looks ahead across orders, stock, machines, quality and suppliers. Every forecast shows its reasons "
+            "and how accurate it has been on your own past data.",
+    "value_word": "Value",
+    "items": [
+        ("calendar", "Late orders", "A percentage chance that each open order finishes late, with the reasons in plain words.",
+         "Move or expedite orders while there is still time."),
+        ("box", "Stock-outs", "Days of cover, the expected run-out date, and when and how much to order.",
+         "Order before the line stops, without overstocking."),
+        ("wrench", "Machine breakdowns", "Reliability models per machine estimate breakdown risk; your company decides if and when an alert is raised.",
+         "Plan maintenance before a breakdown hits customer orders."),
+        ("target", "Quality drift", "Control charts spot a process drifting before parts go out of tolerance and estimate when it will cross the limit.",
+         "Correct the process before scrap and rework."),
+        ("truck", "Supplier delays", "An expected arrival date for every open purchase line, from each supplier's measured on-time record.",
+         "Chase the right supplier early and protect the orders that depend on it."),
+        ("chart", "Capacity", "Load against capacity per line and week, the bottleneck, and what-if for an extra shift or another line.",
+         "See overloaded weeks in advance and test options before deciding."),
+    ],
+    "trust_title": "Forecasts you can check",
+    "trust": ["Tested on past data the model has not seen; the accuracy is shown next to the forecast.",
+              "Says \"not enough data\" instead of giving a number it cannot support.",
+              "Several methods compete; each company can choose and tune the model per case, with the effect explained.",
+              "A forecast panel on every screen, and a warning when a fixed model measures worse than the others."],
+    "note": "Forecasts are statistical estimates, not promises. Accuracy depends on each plant's data and is measured during the pilot.",
+    "chart": {"history": "History", "forecast": "Forecast", "range": "Likely range", "limit": "Run-out",
+              "caption": "Illustration of how a forecast and its likely range are shown (demo data)."},
+}
+AR["pred"] = {
+    "kicker": "التنبؤات", "title": "اعرف المشكلة قبل وقوعها، وكم أنت واثق من كل توقع",
+    "lead": "يتطلع مصنع AI إلى الأمام عبر الأوامر والمخزون والماكينات والجودة والموردين. كل توقع يعرض أسبابه ومدى دقته على بيانات مصنعك السابقة.",
+    "value_word": "القيمة",
+    "items": [
+        ("calendar", "تأخر الأوامر", "نسبة احتمال تأخر كل أمر مفتوح، مع الأسباب بكلمات واضحة.", "قدّم الأوامر أو سرّعها ما دام هناك وقت."),
+        ("box", "نفاد المخزون", "أيام التغطية وتاريخ النفاد المتوقع، ومتى وكم تطلب.", "اطلب قبل أن يتوقف الخط، دون تكديس مخزون."),
+        ("wrench", "أعطال الماكينات", "نماذج اعتمادية لكل ماكينة تقدّر خطر العطل، وشركتك تقرر هل ومتى يصدر التنبيه.", "خطط للصيانة قبل أن يصيب العطل أوامر العملاء."),
+        ("target", "انحراف الجودة", "خرائط التحكم تكتشف انحراف العملية قبل خروج القطع عن الحدود، وتقدّر متى ستتجاوز الحد.", "صحّح العملية قبل الخردة وإعادة التشغيل."),
+        ("truck", "تأخر الموردين", "تاريخ وصول متوقع لكل بند شراء مفتوح، من سجل التزام كل مورد المقاس.", "تابع المورد الصحيح مبكرًا واحمِ الأوامر التي تعتمد عليه."),
+        ("chart", "الطاقة الإنتاجية", "الحِمل مقابل الطاقة لكل خط وأسبوع، وعنق الزجاجة، وماذا لو أضفنا وردية أو خطًا آخر.", "شاهد الأسابيع المحمّلة مسبقًا وجرّب الخيارات قبل القرار."),
+    ],
+    "trust_title": "توقعات يمكنك التحقق منها",
+    "trust": ["تُختبر على بيانات سابقة لم يرها النموذج، وتظهر الدقة بجوار التوقع.",
+              "يقول \"بيانات غير كافية\" بدل أن يعطي رقمًا لا يستطيع دعمه.",
+              "عدة طرق تتنافس؛ ويمكن لكل شركة اختيار النموذج وضبطه لكل حالة مع شرح الأثر.",
+              "لوحة توقعات في كل شاشة، وتنبيه عندما يقيس نموذج ثابت أسوأ من البدائل."],
+    "note": "التوقعات تقديرات إحصائية وليست وعودًا. الدقة تعتمد على بيانات كل مصنع وتُقاس أثناء التجربة.",
+    "chart": {"history": "السابق", "forecast": "التوقع", "range": "النطاق المرجّح", "limit": "النفاد",
+              "caption": "توضيح لطريقة عرض التوقع ونطاقه المرجّح (بيانات تجريبية)."},
+}
+
+EN["value"] = {
+    "kicker": "Added value", "title": "What Masnaa AI adds to the plant",
+    "lead": "Built for the people who plan, make, maintain, buy and check, every day.",
+    "items": [
+        ("eye", "Fewer surprises", "Late orders, shortages, breakdown risk, quality drift and supplier delays show up before they happen, not in tomorrow's report."),
+        ("chat", "Faster, better decisions", "One question replaces many screens and spreadsheets. Each answer comes with numbers, reasons and options."),
+        ("search", "Root cause, not symptoms", "Deep investigation follows the chain across orders, materials, purchasing and quality, and writes what happened, why and what to do."),
+        ("spark", "Continuous improvement", "The improvement adviser ranks recommendations by impact, confidence and effort, then follows up the observed change."),
+        ("shield", "Control and trust", "A person approves every change. Every request and the ERP's answer are kept in an audit log and an ERP change log you can export."),
+        ("users", "One tool, two languages", "The whole team works in Arabic or English, on computer, tablet or phone."),
+    ],
+    "note": "We do not claim savings yet. With each pilot plant we agree what to measure before we start.",
+}
+AR["value"] = {
+    "kicker": "القيمة المضافة", "title": "ما الذي يضيفه مصنع AI للمصنع",
+    "lead": "مصمم للفرق التي تخطط وتنتج وتصون وتشتري وتفحص كل يوم.",
+    "items": [
+        ("eye", "مفاجآت أقل", "الأوامر المتأخرة والنقص وخطر الأعطال وانحراف الجودة وتأخر الموردين تظهر قبل وقوعها، لا في تقرير الغد."),
+        ("chat", "قرارات أسرع وأفضل", "سؤال واحد بدل شاشات وجداول كثيرة، وكل إجابة معها الأرقام والأسباب والخيارات."),
+        ("search", "السبب الجذري لا الأعراض", "التحقيق المعمّق يتتبع السلسلة عبر الأوامر والمواد والمشتريات والجودة، ويكتب ماذا حدث ولماذا وماذا نفعل."),
+        ("spark", "تحسين مستمر", "مستشار التحسين يرتّب التوصيات حسب الأثر والثقة والجهد، ثم يتابع التغيير الملاحظ."),
+        ("shield", "تحكم وثقة", "شخص مخوّل يوافق على كل تغيير، وكل طلب ورد نظام ERP محفوظ في سجل تدقيق وسجل تغييرات ERP يمكن تصديره."),
+        ("users", "أداة واحدة بلغتين", "يعمل الفريق كله بالعربية أو الإنجليزية، على الكمبيوتر والتابلت والموبايل."),
+    ],
+    "note": "لا ندّعي توفيرًا بعد. مع كل مصنع في التجربة نتفق مسبقًا على ما سنقيسه.",
+}
+
+EN["features"].update({
+    "soon_title": "New in the pilot",
+    "soon_lead": "Built since our first announcement and now part of the pilot. Tested on demo data; tests at a first plant come next.",
+    "new_tag": "New",
+    "soon_items": [
+        ("search", "Deep investigation and root cause", "Ask about a problem; the assistant follows every related record and writes what is happening, why, the impact and what to do, with material, yield, schedule and price variances."),
+        ("route", "Order journey", "Every open order step by step through purchasing, production, quality and delivery, with a daily list of what to chase."),
+        ("chart", "Production analysis", "Material variance, scrap, on-time finish, defects, yield and cycle time over time, with the drivers that explain them."),
+        ("target", "Quality prediction", "Import inspection files, then see drift charts, defect links to machine, shift or supplier lot, and quality risk ahead."),
+        ("spark", "Optimisation and improvement adviser", "Inventory policy, line sequencing, capacity what-if, maintenance timing and supplier split, turned into ranked improvements with follow-up."),
+        ("list", "ERP change log", "Every request to change the ERP is logged from preparation to the ERP's answer, and can be exported to Excel."),
+    ],
+    "later_title": "Coming soon",
+    "later_items": [("mic", "Voice conversation", "Built. A live accuracy test in Arabic (including Egyptian) and English comes before release. Approvals stay a click, never by voice.")],
+})
+AR["features"].update({
+    "soon_title": "جديد في التجربة",
+    "soon_lead": "بُنيت منذ إعلاننا الأول وأصبحت جزءًا من التجربة. اختُبرت على بيانات تجريبية، والاختبار في أول مصنع هو الخطوة التالية.",
+    "new_tag": "جديد",
+    "soon_items": [
+        ("search", "التحقيق المعمّق والسبب الجذري", "اسأل عن مشكلة فيتتبع المساعد كل البيانات المرتبطة ويكتب ماذا يحدث ولماذا والأثر وماذا نفعل، مع فروقات المواد والإنتاجية والجدول والسعر."),
+        ("route", "رحلة الطلب", "كل أمر مفتوح خطوة بخطوة عبر الشراء والإنتاج والجودة والتسليم، مع قائمة يومية بما يجب متابعته."),
+        ("chart", "تحليل الإنتاج", "فرق المواد والخردة والالتزام بموعد الانتهاء والعيوب والإنتاجية وزمن الدورة عبر الزمن، مع العوامل التي تفسرها."),
+        ("target", "التنبؤ بالجودة", "استورد ملفات الفحص ثم شاهد خرائط الانحراف وربط العيوب بالماكينة أو الوردية أو دفعة المورد وخطر الجودة القادم."),
+        ("spark", "التحسين ومستشار التطوير", "سياسة المخزون وترتيب الأوامر على الخطوط وسيناريوهات الطاقة وتوقيت الصيانة وتقسيم الموردين، في تحسينات مرتّبة مع متابعة."),
+        ("list", "سجل تغييرات ERP", "كل طلب لتغيير ERP مسجّل من التجهيز حتى رد النظام، ويمكن تصديره إلى Excel."),
+    ],
+    "later_title": "قريبًا",
+    "later_items": [("mic", "المحادثة الصوتية", "تم بناؤها. يسبق الإتاحة اختبار دقة حي بالعربية (ومنها المصرية) والإنجليزية. الموافقات تبقى بالنقر، لا بالصوت.")],
+})
+
+for C, rows, label in (
+    (EN, [("Predictions: late orders, stock-outs, breakdowns, quality drift, supplier delays, capacity", "ready", "Back-tested on demo data; accuracy is measured per plant in the pilot"),
+          ("Deep investigation, order journey, production analysis, optimisation adviser, ERP change log", "ready", "Built and tested on demo data; not yet run at a plant"),
+          ("Voice conversation", "building", "Built; live accuracy test before release")], "Being tested"),
+    (AR, [("التنبؤات: تأخر الأوامر، نفاد المخزون، الأعطال، انحراف الجودة، تأخر الموردين، الطاقة", "ready", "مختبرة على بيانات تجريبية سابقة، وتُقاس الدقة لكل مصنع أثناء التجربة"),
+          ("التحقيق المعمّق، رحلة الطلب، تحليل الإنتاج، مستشار التحسين، سجل تغييرات ERP", "ready", "مبنية ومختبرة على بيانات تجريبية، ولم تُشغَّل بعد في مصنع"),
+          ("المحادثة الصوتية", "building", "تم بناؤها، ويسبق الإتاحة اختبار دقة حي")], "قيد الاختبار"),
+):
+    kept = [r for r in C["status"]["rows"] if r[1] not in ("building", "design")]
+    C["status"]["rows"] = kept[:5] + rows[:2] + kept[5:] + rows[2:]
+    C["status"]["labels"]["building"] = label
+
+EN["integrations"]["items"][1] = ("Odoo", "Connector under test", "The connector covers every feature; it is being checked against a real Odoo system.")
+EN["integrations"]["items"][2] = ("Oracle Fusion Cloud SCM", "Connector under test", "The connector covers every feature; it is being checked against a real Oracle system.")
+AR["integrations"]["items"][1] = ("Odoo", "موصل قيد التحقق", "الموصل يغطي كل المزايا، ويجري التحقق منه على نظام Odoo حقيقي.")
+AR["integrations"]["items"][2] = ("Oracle Fusion Cloud SCM", "موصل قيد التحقق", "الموصل يغطي كل المزايا، ويجري التحقق منه على نظام Oracle حقيقي.")
+
+EN["faq"]["items"].insert(1, ("How accurate are the predictions?", "Each forecast is tested on past data the model has not seen, and the screen shows that accuracy. With too little data it says so instead of guessing. Accuracy depends on your own data, so we measure it with you during the pilot."))
+AR["faq"]["items"].insert(1, ("ما مدى دقة التنبؤات؟", "كل توقع يُختبر على بيانات سابقة لم يرها النموذج، وتعرض الشاشة هذه الدقة. وإذا كانت البيانات قليلة يقول ذلك بدل التخمين. الدقة تعتمد على بيانات مصنعك، لذلك نقيسها معك أثناء التجربة."))
+
+EN["ticker"] = ["Which orders will be late this week?", "When will steel sheet run out?", "Which machine is at risk of a breakdown this month?",
+                "Is the diameter on Line 1 drifting?", "Which supplier will deliver late?", "Which week is Line 2 overloaded?",
+                "Why was order WO-1025 late?", "What should we improve first?", "Prepare the shift handover", "Compare the three supplier quotes"]
+AR["ticker"] = ["أي الأوامر ستتأخر هذا الأسبوع؟", "متى سينفد الصاج؟", "أي ماكينة معرّضة للعطل هذا الشهر؟",
+                "هل يوجد انحراف في القطر على الخط ١؟", "أي مورد سيتأخر في التسليم؟", "في أي أسبوع يكون الخط ٢ محمّلًا فوق طاقته؟",
+                "لماذا تأخر الأمر WO-1025؟", "ماذا نحسّن أولًا؟", "جهّز تسليم الوردية", "قارن عروض الموردين الثلاثة"]
+EN["hero"]["chips"] = ["Arabic and English", "Predictions with accuracy tests", "SAP Business One", "A person approves every change"]
+AR["hero"]["chips"] = ["عربي وإنجليزي", "تنبؤات مع اختبار دقة", "SAP Business One", "شخص مخوّل يوافق على كل تغيير"]
+EN["nav"]["pred"] = EN["pred"]["kicker"]; AR["nav"]["pred"] = AR["pred"]["kicker"]
+EN["nav"]["value"] = EN["value"]["kicker"]; AR["nav"]["value"] = AR["value"]["kicker"]
+
+
+# ---------------------------------------------------------------- tour: predictions first; voice released (2026-12-07)
+EN["tour"]["tabs"] = [
+    ("command", "Forecast ahead", "The command center with its forecast panel: open orders by late risk and the items that run short first, each with its method."),
+    ("journey", "Late-order risk", "Orders most likely to be late, with the chance in %, and each order's journey from purchasing to delivery."),
+    ("stock", "Stock-out forecast", "Items that run short first: first short date, days of cover and the date to act by."),
+    ("board", "Schedule", "Every order on a timeline. Moving a date becomes a request for approval."),
+    ("decisions", "Decision support", "What to do first and why, with a what-if on the due date."),
+    ("handover", "Shift handover", "One page for the next shift: orders needing action, shortages, notes."),
+]
+AR["tour"]["tabs"] = [
+    ("command", "التوقعات القادمة", "مركز القيادة مع لوحة التوقعات: الأوامر المفتوحة حسب خطر التأخير والأصناف التي تنفد أولًا، ولكلٍ طريقة حسابه."),
+    ("journey", "خطر تأخر الأوامر", "الأوامر الأكثر احتمالًا للتأخير مع النسبة، ومسار كل أمر من الشراء حتى التسليم."),
+    ("stock", "توقع نفاد المخزون", "الأصناف التي تنفد أولًا: أول تاريخ نقص وأيام التغطية والتاريخ الذي يجب التصرف قبله."),
+    ("board", "الجدول", "كل أمر على خط زمني، وتغيير الموعد يصبح طلبًا يحتاج موافقة."),
+    ("decisions", "دعم القرار", "ماذا تفعل أولًا ولماذا، مع ماذا لو تغيّر موعد التسليم."),
+    ("handover", "تسليم الوردية", "صفحة واحدة للوردية التالية: الأوامر التي تحتاج إجراء، النقص، الملاحظات."),
+]
+
+# Owner 2026-12-07: voice is finished -> available in the pilot, no "Coming soon" block.
+EN["features"]["soon_items"].append(("mic", "Voice conversation", "Talk to the assistant in Arabic (including Egyptian) and English and hear the answer; what was said also appears as text. Approvals stay a click, never by voice."))
+AR["features"]["soon_items"].append(("mic", "المحادثة الصوتية", "تحدّث مع المساعد بالعربية (ومنها المصرية) والإنجليزية واسمع الإجابة، ويظهر ما قيل نصًا أيضًا. الموافقات تبقى بالنقر، لا بالصوت."))
+EN["features"]["later_items"] = []
+AR["features"]["later_items"] = []
+for C, txt in ((EN, "Built; speech accuracy is checked live with each pilot plant"), (AR, "مبنية، وتُفحص دقة الكلام مباشرة مع كل مصنع في التجربة")):
+    C["status"]["rows"] = [(a, "pilot", txt) if k == "building" else (a, k, n) for a, k, n in C["status"]["rows"]]
+EN["notes"]["items"] = [x for x in EN["notes"]["items"] if x[0] != "Coming soon"]
+AR["notes"]["items"] = [x for x in AR["notes"]["items"] if x[0] != "قريبًا"]
