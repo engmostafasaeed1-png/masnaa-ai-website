@@ -80,6 +80,7 @@ def pic(p: str, name: str, alt: str, cls: str = "", sizes: str = "100vw", eager:
 
 
 IMG_SIZES: dict[str, tuple[int, int]] = {}  # filled by build_images
+ASSET_VER = "0"  # short hash of site.css + site.js, set in main(): browsers fetch the new files after every change
 
 
 def social_meta(self_path: str) -> str:
@@ -242,9 +243,9 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
 {org_jsonld(c) if main_html is None else ''}
 <link rel="icon" type="image/png" sizes="64x64" href="{p}assets/brand/favicon.png">
 <link rel="preload" href="{p}assets/fonts/{'plex-arabic-400' if rtl else 'readex'}.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{p}assets/site.css">
+<link rel="stylesheet" href="{p}assets/site.css?v={ASSET_VER}">
 <script>(function(){{try{{var t=localStorage.getItem('masnaa-theme');}}catch(_){{}}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}})();</script>
-<script src="{p}assets/site.js" defer></script>
+<script src="{p}assets/site.js?v={ASSET_VER}" defer></script>
 </head>"""
 
     # ---- header ----
@@ -679,6 +680,9 @@ def main() -> None:
     (DIST / "assets" / "site.css").write_text("\n".join((ASSETS / f).read_text(encoding="utf-8") for f in css_parts), encoding="utf-8")
     js_parts = ("site.js", "rail.js")
     (DIST / "assets" / "site.js").write_text("\n".join((ASSETS / f).read_text(encoding="utf-8") for f in js_parts), encoding="utf-8")
+    import hashlib
+    global ASSET_VER
+    ASSET_VER = hashlib.sha256((DIST / "assets" / "site.css").read_bytes() + (DIST / "assets" / "site.js").read_bytes()).hexdigest()[:10]
     build_fonts(DIST / "assets" / "fonts")
     build_images(DIST / "assets" / "brand")
     build_photos(DIST / "assets" / "img")
