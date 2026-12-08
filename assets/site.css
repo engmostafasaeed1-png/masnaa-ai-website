@@ -704,3 +704,13 @@ html.has-rail .scroll-progress { display: none; }
 @media (prefers-reduced-motion: reduce) { .line-head .gear-spin { transition: none; } }
 
 .line-readout { width: max-content; max-width: 16rem; }
+
+/* ===================================================== the gear is a draggable scrollbar thumb */
+.line-head { pointer-events: auto; cursor: grab; touch-action: none; border-radius: 50%; }
+.line-head:hover svg { filter: drop-shadow(0 0 6px rgba(74,163,255,.8)); }
+.line-head:focus-visible { outline: 3px solid #4aa3ff; outline-offset: 3px; }
+.line-rail.dragging .line-head { cursor: grabbing; }
+.line-rail.dragging .line-head, .line-rail.dragging .line-head .gear-spin, .line-rail.dragging .line-readout { transition: none; }
+.line-rail.dragging .line-readout { opacity: 1; }
+html.rail-dragging, html.rail-dragging * { user-select: none !important; cursor: grabbing !important; scroll-behavior: auto !important; }
+.line-track { cursor: pointer; }
