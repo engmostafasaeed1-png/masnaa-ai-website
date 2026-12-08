@@ -58,6 +58,7 @@
       fill = rail.querySelector('.line-fill');
       head = rail.querySelector('.line-head');
       readout = rail.querySelector('.line-readout');
+      enableDrag();
     }
     var ar = (root.getAttribute('lang') || '').slice(0, 2) === 'ar';
     rail.setAttribute('aria-label', ar ? 'محطات الصفحة' : 'Page stations');
@@ -84,6 +85,60 @@
     update();
   }
 
+  // The gear is a scrollbar thumb: drag it, click the rail to jump, or use the keyboard when it has focus.
+  function maxScroll() { return Math.max(0, document.documentElement.scrollHeight - innerHeight); }
+  function scrollToFraction(f, smooth) {
+    f = Math.min(1, Math.max(0, f));
+    window.scrollTo({ top: f * maxScroll(), behavior: smooth && !reduce ? 'smooth' : 'instant' });
+  }
+  function fractionAt(clientY) {
+    var r = track.getBoundingClientRect();
+    return r.height > 0 ? (clientY - r.top) / r.height : 0;
+  }
+  function enableDrag() {
+    head.setAttribute('role', 'scrollbar');
+    head.setAttribute('aria-orientation', 'vertical');
+    head.setAttribute('aria-valuemin', '0');
+    head.setAttribute('aria-valuemax', '100');
+    head.tabIndex = 0;
+    var dragging = false, grabOffset = 0;
+    head.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      dragging = true;
+      var hr = head.getBoundingClientRect();
+      grabOffset = ev.clientY - (hr.top + hr.height / 2);   // keep the point you grabbed under the cursor
+      head.setPointerCapture(ev.pointerId);
+      rail.classList.add('dragging');
+      root.classList.add('rail-dragging');
+    });
+    head.addEventListener('pointermove', function (ev) {
+      if (!dragging) return;
+      scrollToFraction(fractionAt(ev.clientY - grabOffset), false);
+    });
+    function stop(ev) {
+      if (!dragging) return;
+      dragging = false;
+      try { head.releasePointerCapture(ev.pointerId); } catch (_) {}
+      rail.classList.remove('dragging');
+      root.classList.remove('rail-dragging');
+    }
+    head.addEventListener('pointerup', stop);
+    head.addEventListener('pointercancel', stop);
+    // click on the rail (not on a station) jumps there
+    track.addEventListener('click', function (ev) {
+      if (ev.target.closest('.line-station')) return;
+      scrollToFraction(fractionAt(ev.clientY), true);
+    });
+    head.addEventListener('keydown', function (ev) {
+      var page = innerHeight * 0.9, line = 80, y = scrollY, m = maxScroll();
+      var to = { ArrowDown: y + line, ArrowUp: y - line, PageDown: y + page, PageUp: y - page, Home: 0, End: m }[ev.key];
+      if (to === undefined) return;
+      ev.preventDefault();
+      window.scrollTo({ top: Math.min(m, Math.max(0, to)), behavior: 'instant' });
+    });
+  }
+
   function update() {
     if (!built) return;
     var max = document.documentElement.scrollHeight - innerHeight;
@@ -101,6 +156,8 @@
       s.el.classList.toggle('now', i === cur);
       if (i === cur) s.el.setAttribute('aria-current', 'step'); else s.el.removeAttribute('aria-current');
     });
+    head.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    if (stations[cur]) head.setAttribute('aria-valuetext', Math.round(p * 100) + '% · ' + stations[cur].name);
     if (stations[cur]) {
       readout.querySelector('b').textContent = Math.round(p * 100) + '%';
       readout.querySelector('span').textContent = rail.dataset.word + ' ' + (cur + 1) + '/' + stations.length + ' · ' + stations[cur].name;
