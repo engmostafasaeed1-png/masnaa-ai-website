@@ -160,17 +160,28 @@
   var wide = window.matchMedia('(min-width: 1320px)');
   var rail, track, fill, head, readout, stations = [], built = false;
 
-  var GRIPPER = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
-    '<rect x="20" y="0" width="8" height="10" rx="2" fill="#0a1f44" stroke="#4aa3ff" stroke-width="1.2"/>' +
-    '<rect x="11" y="9" width="26" height="7" rx="3" fill="#ea7316"/>' +
-    '<path d="M13 16 L9 27 Q8 33 14 37" fill="none" stroke="#0a1f44" stroke-width="5" stroke-linecap="round"/>' +
-    '<path d="M35 16 L39 27 Q40 33 34 37" fill="none" stroke="#0a1f44" stroke-width="5" stroke-linecap="round"/>' +
-    '<path d="M13 16 L9 27 Q8 33 14 37" fill="none" stroke="#7cc0ff" stroke-width="1.6" stroke-linecap="round"/>' +
-    '<path d="M35 16 L39 27 Q40 33 34 37" fill="none" stroke="#7cc0ff" stroke-width="1.6" stroke-linecap="round"/>' +
-    '<rect x="17.5" y="20" width="13" height="13" rx="2.5" fill="#1a8cff"/>' +
-    '<rect x="21" y="23.5" width="6" height="6" rx="1" fill="#cfe6ff"/>' +
-    '<path d="M17.5 23h-3M17.5 26.5h-3M17.5 30h-3M30.5 23h3M30.5 26.5h3M30.5 30h3M21 20v-3M27 20v-3M21 33v3M27 33v3" stroke="#7cc0ff" stroke-width="1.2" stroke-linecap="round"/>' +
-    '</svg>';
+  // A gear (pinion) that rolls down a toothed rack: 12 teeth, navy body, blue hub with the chip from the logo.
+  function gearPath(cx, cy, rOut, rIn, teeth) {
+    var d = '', step = Math.PI * 2 / teeth;
+    for (var i = 0; i < teeth; i++) {
+      var a = i * step, pts = [[a - step * 0.25, rIn], [a - step * 0.14, rOut], [a + step * 0.14, rOut], [a + step * 0.25, rIn]];
+      pts.forEach(function (pt, k) {
+        var x = (cx + pt[1] * Math.cos(pt[0])).toFixed(2), y = (cy + pt[1] * Math.sin(pt[0])).toFixed(2);
+        d += (i === 0 && k === 0 ? 'M' : 'L') + x + ' ' + y + ' ';
+      });
+    }
+    return d + 'Z';
+  }
+  var GEAR = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="gear-spin">' +
+    '<path d="' + gearPath(24, 24, 23, 18.5, 12) + '" fill="#0a1f44" stroke="#4aa3ff" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<circle cx="24" cy="24" r="14.5" fill="none" stroke="#ea7316" stroke-width="2"/>' +
+    '<circle cx="24" cy="24" r="11.5" fill="#1a8cff"/>' +
+    '<circle cx="24" cy="9.5" r="1.6" fill="#7cc0ff"/><circle cx="24" cy="38.5" r="1.6" fill="#7cc0ff"/>' +
+    '<circle cx="9.5" cy="24" r="1.6" fill="#7cc0ff"/><circle cx="38.5" cy="24" r="1.6" fill="#7cc0ff"/>' +
+    '<rect x="19.5" y="19.5" width="9" height="9" rx="1.6" fill="#cfe6ff"/>' +
+    '<path d="M19.5 21.5h-2.5M19.5 24h-2.5M19.5 26.5h-2.5M28.5 21.5h2.5M28.5 24h2.5M28.5 26.5h2.5M21.5 19.5v-2.5M24 19.5v-2.5M26.5 19.5v-2.5M21.5 28.5v2.5M24 28.5v2.5M26.5 28.5v2.5" stroke="#cfe6ff" stroke-width="1.1" stroke-linecap="round"/>' +
+    '</g></svg>';
+  var GEAR_R = 20;  // rolling radius in px at the drawn size (46px): turning angle = distance / radius
 
   function visible(el) { return el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'; }
 
@@ -192,7 +203,7 @@
       rail = document.createElement('nav');
       rail.className = 'line-rail';
       rail.innerHTML = '<div class="line-track"><div class="line-fill"></div></div>' +
-        '<div class="line-head">' + GRIPPER + '</div><div class="line-readout"><b></b><span></span></div>';
+        '<div class="line-head">' + GEAR + '</div><div class="line-readout"><b></b><span></span></div>';
       document.body.appendChild(rail);
       track = rail.querySelector('.line-track');
       fill = rail.querySelector('.line-fill');
@@ -231,6 +242,8 @@
     var h = track.clientHeight;
     fill.style.height = (p * 100).toFixed(2) + '%';
     head.style.transform = 'translate(-50%, ' + (p * h).toFixed(1) + 'px)';
+    var spin = head.querySelector('.gear-spin');
+    if (spin) spin.style.transform = 'rotate(' + ((p * h) / GEAR_R * 180 / Math.PI).toFixed(1) + 'deg)';
     readout.style.transform = 'translateY(' + (p * h).toFixed(1) + 'px)';
     var cur = 0, mid = scrollY + innerHeight * 0.35;
     stations.forEach(function (s, i) { if (s.top <= mid) cur = i; });
