@@ -638,8 +638,8 @@ EN["ticker"] = ["Which orders will be late this week?", "When will steel sheet r
 AR["ticker"] = ["أي الأوامر ستتأخر هذا الأسبوع؟", "متى سينفد الصاج؟", "أي ماكينة معرّضة للعطل هذا الشهر؟",
                 "هل يوجد انحراف في القطر على الخط ١؟", "أي مورد سيتأخر في التسليم؟", "في أي أسبوع يكون الخط ٢ محمّلًا فوق طاقته؟",
                 "لماذا تأخر الأمر WO-1025؟", "ماذا نحسّن أولًا؟", "جهّز تسليم الوردية", "قارن عروض الموردين الثلاثة"]
-EN["hero"]["chips"] = ["Arabic and English", "Predictions with accuracy tests", "SAP Business One", "A person approves every change"]
-AR["hero"]["chips"] = ["عربي وإنجليزي", "تنبؤات مع اختبار دقة", "SAP Business One", "شخص مخوّل يوافق على كل تغيير"]
+EN["hero"]["chips"] = ["Arabic and English", "Predictions with accuracy tests", "A person approves every change"]
+AR["hero"]["chips"] = ["عربي وإنجليزي", "تنبؤات مع اختبار دقة", "شخص مخوّل يوافق على كل تغيير"]
 EN["nav"]["pred"] = EN["pred"]["kicker"]; AR["nav"]["pred"] = AR["pred"]["kicker"]
 EN["nav"]["value"] = EN["value"]["kicker"]; AR["nav"]["value"] = AR["value"]["kicker"]
 
