@@ -288,3 +288,6 @@ bdi[dir="ltr"] { unicode-bidi: isolate; direction: ltr; }
   .wa-float summary svg { width: 26px; height: 26px; }
   .foot-bottom { padding-bottom: 72px; }
 }
+@media (max-width: 760px) {
+  .legal li > a, .legal-links-list a, .legal-toc a { display: inline-flex; align-items: center; min-height: 44px; }
+}
