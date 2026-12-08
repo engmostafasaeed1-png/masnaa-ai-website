@@ -6,7 +6,7 @@ no analytics, a light/dark setting kept in the visitor's browser, e-mails to inf
 A lawyer must review them before the site is listed in search engines.
 """
 
-UPDATED = {"en": "Last updated: 7 December 2026", "ar": "آخر تحديث: ٧ ديسمبر ٢٠٢٦"}
+UPDATED = {"en": "Last updated: 8 December 2026", "ar": "آخر تحديث: ٨ ديسمبر ٢٠٢٦"}
 OPERATOR = {"en": "Qurtuba Talks, Arab Republic of Egypt", "ar": "قرطبة توكس، جمهورية مصر العربية"}
 EMAIL = "info@qurtubatalks.com"
 
@@ -39,10 +39,10 @@ PRIVACY = {
                 "We do not receive these records.",
                 "Your browser: if you switch between light and dark mode, that choice is saved only in your own browser (local storage). "
                 "It is never sent to us.",
-                f"E-mails to us: when you write to {E} (for example to join the pilot), we receive your e-mail address and whatever you "
+                f"E-mails to us: when you write to {E} (for example to book a demo), we receive your e-mail address and whatever you "
                 "choose to tell us, such as your name, company, role and phone number."]),
             ("Why we use it, and on what basis", [
-                "We use the content of your e-mails only to answer you, to discuss a possible pilot and to keep a record of that conversation. "
+                "We use the content of your e-mails only to answer you, to discuss working together and to keep a record of that conversation. "
                 "We do this because you asked us to contact you, and with your consent, which you can withdraw at any time.",
                 "We do not sell personal data, and we do not use it for advertising."]),
             ("Who receives it", [
@@ -50,10 +50,10 @@ PRIVACY = {
                 "under their own terms. We may disclose data if the law requires it.",
                 "These providers may process data outside Egypt. Where that happens, we rely on the safeguards the law allows."]),
             ("How long we keep it", [
-                "We keep pilot e-mails for as long as needed to answer you and follow up on a possible pilot, and then delete them, "
+                "We keep these e-mails for as long as needed to answer you and follow up with you, and then delete them, "
                 "unless the law requires us to keep them longer or a written agreement with your company says otherwise."]),
-            ("Data in a pilot", [
-                "If your company joins a pilot, the handling of its ERP and business data is agreed in a separate written agreement. "
+            ("Data in a project", [
+                "If your company uses Masnaa AI, the handling of its ERP and business data is agreed in a separate written agreement. "
                 "This policy covers the website and e-mails to us only."]),
             ("Your rights", [
                 "Under the Egyptian Personal Data Protection Law (No. 151 of 2020) you may ask to know what data we hold about you, to "
@@ -77,19 +77,19 @@ PRIVACY = {
                 "الاستضافة: الموقع مستضاف على GitHub Pages (شركة GitHub). لتقديم الصفحات وحماية الخدمة تعالج GitHub بيانات تقنية مثل "
                 "عنوان IP ونوع المتصفح والصفحات المطلوبة، وفق بيان الخصوصية الخاص بها. نحن لا نستلم هذه السجلات.",
                 "متصفحك: إذا غيّرت بين الوضع الفاتح والداكن يُحفظ اختيارك في متصفحك فقط (التخزين المحلي) ولا يُرسل إلينا أبدًا.",
-                f"الرسائل إلينا: عندما تراسلنا على {E} (مثلًا للانضمام إلى التجربة) نستلم بريدك الإلكتروني وما تختار إخبارنا به، "
+                f"الرسائل إلينا: عندما تراسلنا على {E} (مثلًا لحجز عرض) نستلم بريدك الإلكتروني وما تختار إخبارنا به، "
                 "مثل اسمك وشركتك ووظيفتك ورقم هاتفك."]),
             ("لماذا نستخدمها وعلى أي أساس", [
-                "نستخدم محتوى رسائلك فقط للرد عليك ومناقشة تجربة محتملة والاحتفاظ بسجل لهذه المحادثة. نفعل ذلك لأنك طلبت التواصل معك، "
+                "نستخدم محتوى رسائلك فقط للرد عليك ومناقشة العمل معًا والاحتفاظ بسجل لهذه المحادثة. نفعل ذلك لأنك طلبت التواصل معك، "
                 "وبموافقتك التي يمكنك سحبها في أي وقت.",
                 "لا نبيع البيانات الشخصية ولا نستخدمها في الإعلانات."]),
             ("من يتلقى البيانات", [
                 "مزوّد البريد الإلكتروني الذي يحفظ الرسائل التي ترسلها إلينا، وGitHub بصفتها مستضيف الموقع. يعملان نيابةً عنا أو وفق "
                 "شروطهما. وقد نفصح عن بيانات إذا ألزمنا القانون بذلك.",
                 "قد يعالج هؤلاء المزوّدون البيانات خارج مصر، وفي هذه الحالة نعتمد على الضمانات التي يسمح بها القانون."]),
-            ("مدة الاحتفاظ", ["نحتفظ برسائل التجربة طالما كان ذلك لازمًا للرد عليك ومتابعة تجربة محتملة ثم نحذفها، "
+            ("مدة الاحتفاظ", ["نحتفظ بهذه الرسائل طالما كان ذلك لازمًا للرد عليك ومتابعتك ثم نحذفها، "
                               "ما لم يُلزمنا القانون بالاحتفاظ بها مدة أطول أو ينص اتفاق مكتوب مع شركتك على غير ذلك."]),
-            ("البيانات أثناء التجربة", ["إذا انضمت شركتك إلى تجربة، يُتفق على التعامل مع بيانات نظام ERP وبيانات العمل في اتفاق مكتوب منفصل. "
+            ("البيانات أثناء العمل", ["إذا استخدمت شركتك مصنع AI، يُتفق على التعامل مع بيانات نظام ERP وبيانات العمل في اتفاق مكتوب منفصل. "
                                          "هذه السياسة تخص الموقع والرسائل إلينا فقط."]),
             ("حقوقك", [
                 "وفق قانون حماية البيانات الشخصية المصري رقم ١٥١ لسنة ٢٠٢٠ يحق لك أن تعرف البيانات التي نحتفظ بها عنك، وأن تحصل على نسخة منها، "
@@ -110,9 +110,9 @@ TERMS = {
         "sections": [
             ("Who runs the website", [f"The website is operated by Qurtuba Talks, Arab Republic of Egypt. Contact: {E}."]),
             ("Information only", [
-                "The website gives general information about Masnaa AI, a product in pilot. It is not an offer, a quotation or a contract. "
-                "Pilot terms, prices and service levels are agreed in writing with each company.",
-                "Features, availability and the status shown can change without notice. Features marked \"Coming soon\" are not released."]),
+                "The website gives general information about Masnaa AI. It is not an offer, a quotation or a contract. "
+                "Terms, prices and service levels are agreed in writing with each company.",
+                "Features and availability can change without notice."]),
             ("No advice and no guarantee", [
                 "Nothing on the website is engineering, legal, financial or safety advice. Examples, screenshots and figures use demo data. "
                 "The website is provided \"as is\": we try to keep it accurate but do not guarantee that it is complete, current or free of errors."]),
@@ -139,9 +139,9 @@ TERMS = {
         "sections": [
             ("من يدير الموقع", [f"يُدار الموقع بواسطة قرطبة توكس، جمهورية مصر العربية. للتواصل: {E}."]),
             ("معلومات فقط", [
-                "يقدّم الموقع معلومات عامة عن مصنع AI، وهو منتج في مرحلة التجربة. ليس عرضًا ولا عرض سعر ولا عقدًا. "
-                "شروط التجربة والأسعار ومستويات الخدمة يُتفق عليها كتابةً مع كل شركة.",
-                "قد تتغير المزايا ومواعيد الإتاحة والحالة المعروضة دون إشعار، والمزايا المكتوب عليها \"قريبًا\" غير متاحة بعد."]),
+                "يقدّم الموقع معلومات عامة عن مصنع AI. ليس عرضًا ولا عرض سعر ولا عقدًا. "
+                "الشروط والأسعار ومستويات الخدمة يُتفق عليها كتابةً مع كل شركة.",
+                "قد تتغير المزايا ومواعيد الإتاحة دون إشعار."]),
             ("لا استشارة ولا ضمان", [
                 "لا شيء في الموقع استشارة هندسية أو قانونية أو مالية أو استشارة سلامة. الأمثلة وصور الشاشات والأرقام تستخدم بيانات تجريبية. "
                 "يُقدَّم الموقع \"كما هو\": نحرص على دقته لكننا لا نضمن اكتماله أو حداثته أو خلوه من الأخطاء."]),

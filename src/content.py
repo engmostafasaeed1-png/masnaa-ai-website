@@ -669,3 +669,71 @@ for C, txt in ((EN, "Built; speech accuracy is checked live with each pilot plan
     C["status"]["rows"] = [(a, "pilot", txt) if k == "building" else (a, k, n) for a, k, n in C["status"]["rows"]]
 EN["notes"]["items"] = [x for x in EN["notes"]["items"] if x[0] != "Coming soon"]
 AR["notes"]["items"] = [x for x in AR["notes"]["items"] if x[0] != "قريبًا"]
+
+
+# ---------------------------------------------------------------- owner 2026-12-08: no "pilot", no status labels, no "Coming soon";
+# integrations: SAP B1, Oracle Fusion, Odoo (connectors exist) + SAP S/4HANA Private Cloud and Public Cloud.
+# The S/4HANA connectors are NOT built (agent docs/sap-private-cloud-guide.md: "There is NO adapter"), so their card
+# says the connection is set up with the customer's SAP team, never "available". Change it only when a connector exists.
+EN["meta"]["description"] = ("Masnaa AI is an AI assistant for factories. It connects to your ERP (SAP, Oracle Fusion, Odoo), answers in "
+                             "Arabic and English, predicts late orders, shortages, breakdowns and quality drift, and prepares changes that a person approves.")
+AR["meta"]["description"] = ("مصنع AI مساعد ذكاء اصطناعي للمصانع يتصل بنظام ERP لديك (SAP وOracle Fusion وOdoo)، ويجيب بالعربية والإنجليزية، "
+                             "ويتنبأ بتأخر الأوامر والنقص والأعطال وانحراف الجودة، ويجهّز التغييرات ليوافق عليها شخص مخوّل.")
+EN["nav"]["cta"] = EN["hero"]["cta"] = "Book a demo"
+AR["nav"]["cta"] = AR["hero"]["cta"] = "احجز عرضًا"
+EN["hero"]["eyebrow"] = "AI for factories, connected to your ERP"
+AR["hero"]["eyebrow"] = "ذكاء اصطناعي للمصانع، متصل بنظام ERP لديك"
+for C in (EN, AR):
+    C["features"]["now"] = ""
+    C["features"]["new_tag"] = ""
+    C["features"]["later_items"] = []
+EN["features"]["soon_title"] = "More capabilities"
+EN["features"]["soon_lead"] = "Deeper analysis, root cause, optimisation and voice, in the same assistant."
+AR["features"]["soon_title"] = "قدرات إضافية"
+AR["features"]["soon_lead"] = "تحليل أعمق وسبب جذري وتحسين ومحادثة صوتية، في المساعد نفسه."
+
+EN["integrations"]["lead"] = "Masnaa AI reads your ERP through a connector and writes only approved changes."
+EN["integrations"]["items"] = [
+    ("SAP Business One", "", "Production, stock, sales and purchasing. Respects SAP's own approval procedures before anything is added."),
+    ("SAP S/4HANA", "", "Private Cloud and Public Cloud: our team sets up the connection to your system together with your SAP team."),
+    ("Oracle Fusion Cloud SCM", "", "Work orders, inventory, purchasing, shipments and costs, for every feature of the assistant."),
+    ("Odoo", "", "Odoo 17 and newer: manufacturing, inventory, purchase, sales and quality, for every feature of the assistant."),
+]
+AR["integrations"]["lead"] = "مصنع AI يقرأ بيانات ERP عبر موصل، ولا يكتب إلا التغييرات الموافَق عليها."
+AR["integrations"]["items"] = [
+    ("SAP Business One", "", "الإنتاج والمخزون والمبيعات والمشتريات، مع احترام إجراءات الموافقة داخل SAP قبل إضافة أي مستند."),
+    ("SAP S/4HANA", "", "السحابة الخاصة والسحابة العامة: يجهّز فريقنا الاتصال بنظامك بالتعاون مع فريق SAP لديك."),
+    ("Oracle Fusion Cloud SCM", "", "أوامر العمل والمخزون والمشتريات والشحنات والتكاليف، لكل مزايا المساعد."),
+    ("Odoo", "", "Odoo 17 والأحدث: التصنيع والمخزون والمشتريات والمبيعات والجودة، لكل مزايا المساعد."),
+]
+
+EN["pilot"].update({"kicker": "Get started", "title": "See it on your own factory's data",
+                    "lead": "Tell us about your plant and your ERP. We start read-only, so nothing in your ERP changes while you evaluate.",
+                    "cta": "E-mail us to book a demo", "mail_subject": "Masnaa AI demo"})
+AR["pilot"].update({"kicker": "ابدأ الآن", "title": "شاهده على بيانات مصنعك",
+                    "lead": "أخبرنا عن مصنعك ونظام ERP لديك. نبدأ بالقراءة فقط، فلا يتغير شيء في ERP أثناء التقييم.",
+                    "cta": "راسلنا لحجز عرض", "mail_subject": "عرض مصنع AI"})
+
+EN["pred"]["note"] = "Forecasts are statistical estimates, not promises. Accuracy depends on each factory's data and is measured on it."
+AR["pred"]["note"] = "التوقعات تقديرات إحصائية وليست وعودًا. الدقة تعتمد على بيانات كل مصنع وتُقاس عليها."
+EN["value"]["note"] = "With each factory we agree what to measure before we start."
+AR["value"]["note"] = "مع كل مصنع نتفق مسبقًا على ما سنقيسه."
+EN["footer"]["pilot"] = ""
+AR["footer"]["pilot"] = ""
+
+def _faq(C, q_old_start, q, a):
+    C["faq"]["items"] = [(q, a) if old.startswith(q_old_start) else (old, ans) for old, ans in C["faq"]["items"]]
+_faq(EN, "How accurate", "How accurate are the predictions?", "Each forecast is tested on past data the model has not seen, and the screen shows that accuracy. With too little data it says so instead of guessing. Accuracy depends on your own data, so we measure it with you.")
+_faq(EN, "Which ERP", "Which ERP systems does it work with?", "SAP Business One, Oracle Fusion Cloud SCM and Odoo (17 and newer) through ready connectors. For SAP S/4HANA, Private Cloud or Public Cloud, our team sets up the connection with your SAP team.")
+_faq(EN, "What does a pilot", "What does it cost?", "Terms are agreed with each company, depending on the plant, the users and the features. Contact us and we will explain.")
+_faq(AR, "ما مدى دقة", "ما مدى دقة التنبؤات؟", "كل توقع يُختبر على بيانات سابقة لم يرها النموذج، وتعرض الشاشة هذه الدقة. وإذا كانت البيانات قليلة يقول ذلك بدل التخمين. الدقة تعتمد على بيانات مصنعك، لذلك نقيسها معك.")
+_faq(AR, "ما أنظمة", "ما أنظمة ERP التي يعمل معها؟", "SAP Business One وOracle Fusion Cloud SCM وOdoo (17 والأحدث) عبر موصلات جاهزة. ولنظام SAP S/4HANA، السحابة الخاصة أو العامة، يجهّز فريقنا الاتصال مع فريق SAP لديك.")
+_faq(AR, "كم تكلفة", "كم التكلفة؟", "تُتفق الشروط مع كل شركة حسب المصنع والمستخدمين والمزايا. تواصل معنا ونوضح لك.")
+
+EN["notes"]["items"][0] = ("Early access", "Masnaa AI is offered to a limited number of factories. Features and availability can change. "
+                           "Nothing on this website is an offer or a contract; terms are agreed in writing with each company.")
+AR["notes"]["items"][0] = ("إتاحة محدودة", "يُقدَّم مصنع AI لعدد محدود من المصانع، وقد تتغير المزايا ومواعيد الإتاحة. لا شيء في هذا الموقع عرض أو عقد؛ "
+                           "الشروط يُتفق عليها كتابةً مع كل شركة.")
+EN["notes"]["items"] = [(t, d.replace("The product screenshots and the example conversation use demo data", "The product screenshots and the example conversation use demo data")) for t, d in EN["notes"]["items"]]
+EN["notes"]["items"].insert(7, ("Connections", "SAP S/4HANA connections are set up per company with its SAP team; the scope is agreed in writing before work starts."))
+AR["notes"]["items"].insert(7, ("الاتصال بالأنظمة", "يُجهَّز الاتصال بنظام SAP S/4HANA لكل شركة مع فريق SAP لديها، ويُتفق على النطاق كتابةً قبل بدء العمل."))

@@ -331,9 +331,11 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
         li = "".join(f"<li>{e(x)}</li>" for x in items)
         cards += (f'<article class="card feat"><figure class="card-media">{pic(p, area_imgs[n_area], im["areas"][n_area], sizes="(min-width: 1024px) 380px, (min-width: 700px) 50vw, 100vw")}</figure>'
                   f'<div class="card-top">{icon(ic, "ico big")}'
-                  f'<span class="tag tag-{st}">{e(f[st])}</span></div><h3>{e(title)}</h3><ul class="ticks">{li}</ul></article>')
-    new_cards = "".join(f'<article class="card newf">{icon(ic, "ico big")}<span class="tag tag-new">{e(f["new_tag"])} · {e(f["now"])}</span>'
-                        f'<h3>{e(t)}</h3><p>{e(d)}</p></article>' for ic, t, d in f["soon_items"])
+                  + (f'<span class="tag tag-{st}">{e(f[st])}</span>' if f[st] else '')
+                  + f'</div><h3>{e(title)}</h3><ul class="ticks">{li}</ul></article>')
+    new_cards = "".join(f'<article class="card newf">{icon(ic, "ico big")}'
+                        + (f'<span class="tag tag-new">{e(f["new_tag"])}</span>' if f["new_tag"] else '')
+                        + f'<h3>{e(t)}</h3><p>{e(d)}</p></article>' for ic, t, d in f["soon_items"])
     later = "".join(f'<article class="card soon">{icon(ic, "ico big")}<span class="tag tag-soon">{e(f["soon"])}</span>'
                     f'<h3>{e(t)}</h3><p>{e(d)}</p></article>' for ic, t, d in f["later_items"])
     features = f"""<section class="sec" id="features" aria-labelledby="features-title"><div class="wrap">
@@ -359,7 +361,7 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
     # ---- integrations ----
     it = c["integrations"]
     ints = "".join(f'<article class="card erp"><div class="card-top"><h3 dir="ltr">{e(nm)}</h3>'
-                   f'<span class="tag tag-{"now" if i == 0 else ("demo" if i == 3 else "test")}">{e(stt)}</span></div><p>{e(d)}</p></article>'
+                   + (f'<span class="tag tag-now">{e(stt)}</span>' if stt else '') + f'</div><p>{e(d)}</p></article>'
                    for i, (nm, stt, d) in enumerate(it["items"]))
     integrations = f"""<section class="sec" id="integrations" aria-labelledby="int-title"><div class="wrap">
   {section_head(it['kicker'], it['title'], it['lead'], 'int-title')}
@@ -455,7 +457,6 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
 {value}
 {integrations}
 {security}
-{status}
 {pilot}
 {faq}
 </main>
