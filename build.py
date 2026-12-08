@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from content import AR, CONTACT_EMAIL, EN, INDEXABLE, SITE_URL  # noqa: E402
+from content import AR, CONTACT_EMAIL, EN, INDEXABLE, PHONES, SITE_URL, WA_LABELS, WA_TEXT  # noqa: E402
 import legal  # noqa: E402
 
 DIST = ROOT / "dist"
@@ -52,6 +52,39 @@ ICONS = {
     "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>',
     "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
 }
+
+
+def wa_icon(cls: str = "ico wa-ico") -> str:
+    """WhatsApp mark (filled), used only to link to WhatsApp chats."""
+    return (f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+            '<path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.93 9.93 0 1 0 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.2-1.15'
+            'l-.3-.18-3.07.89.9-2.99-.2-.31a8.22 8.22 0 1 1 6.87 3.74zm4.5-6.15c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.16.25-.63.8'
+            '-.78.96-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.7-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12'
+            '-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.31c-.22.25-.86.84'
+            '-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.2 3.7.59.25 1.04.4 1.4.52.59.19 1.12.16 1.55.1.47-.07 1.46-.6 1.66-1.17.21-.58.21'
+            '-1.07.14-1.17-.06-.1-.22-.17-.47-.29z"/></svg>')
+
+
+def wa_href(lang: str, number: str) -> str:
+    return f"https://wa.me/{number}?text={quote(WA_TEXT[lang])}"
+
+
+def wa_links(lang: str, cls: str) -> str:
+    """One link per number: country name + number, opening WhatsApp with a ready greeting."""
+    out = []
+    for code, en_name, ar_name, shown, number in PHONES:
+        name = ar_name if lang == "ar" else en_name
+        out.append(f'<a class="{cls}" href="{wa_href(lang, number)}" target="_blank" rel="noopener" '
+                   f'aria-label="{e(WA_LABELS[lang]["chat"])}: {e(name)} {e(shown)}">{wa_icon()}'
+                   f'<span class="wa-txt"><span class="wa-name">{e(name)}</span> <bdi dir="ltr" class="wa-num">{e(shown)}</bdi></span></a>')
+    return "".join(out)
+
+
+def wa_float(lang: str) -> str:
+    """Floating WhatsApp button (every page): opens a small choice of the two numbers. Works without JS (<details>)."""
+    lab = WA_LABELS[lang]
+    return (f'<details class="wa-float"><summary aria-label="{e(lab["choose"])}" title="{e(lab["choose"])}">{wa_icon("wa-big")}</summary>'
+            f'<div class="wa-menu" role="group" aria-label="{e(lab["choose"])}"><p>{e(lab["choose"])}</p>{wa_links(lang, "wa-item")}</div></details>')
 
 
 def icon(name: str, cls: str = "ico") -> str:
@@ -106,6 +139,8 @@ def org_jsonld(c: dict) -> str:
         "@graph": [
             {"@type": "Organization", "@id": f"{base}/#org", "name": "Masnaa AI", "alternateName": "مصنع AI", "url": f"{base}/",
              "logo": f"{base}/assets/brand/masnaa-logo.webp", "email": legal.EMAIL,
+             "contactPoint": [{"@type": "ContactPoint", "contactType": "sales", "telephone": "+" + ph[4],
+                               "areaServed": ph[0].upper(), "availableLanguage": ["en", "ar"]} for ph in PHONES],
              "address": {"@type": "PostalAddress", "addressCountry": "EG"},
              "parentOrganization": {"@type": "Organization", "name": "Qurtuba Talks"}},
             {"@type": "WebSite", "@id": f"{base}/#website", "url": f"{base}/", "name": "Masnaa AI | مصنع AI",
@@ -475,6 +510,8 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
     pilot_cta = (f'<a class="btn btn-primary btn-lg" href="{e(mh)}">{icon("mail")}<span>{e(pl["cta"])}</span></a>'
                  f'<p class="mail" dir="ltr">{e(CONTACT_EMAIL)}</p>') if mh else \
         f'<span class="btn btn-primary btn-lg is-disabled" aria-disabled="true">{icon("mail")}<span>{e(pl["cta"])}</span></span><p class="mail">{e(pl["placeholder"])}</p>'
+    pilot_cta += (f'<p class="wa-or">{e(WA_LABELS[c["lang"]]["or"])}</p>'
+                  f'<div class="wa-btns">{wa_links(c["lang"], "btn btn-wa")}</div>')
     pilot = f"""<section class="sec pilot" id="pilot" aria-labelledby="pilot-title">
   <div class="pilot-bg" aria-hidden="true">{pic(p, 'hero-factory', '', 'pilot-img')}</div>
   <div class="wrap">
@@ -513,6 +550,7 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
     {col(lab['legal'], legal_links)}
     <div class="foot-col"><h2>{e(lab['contact'])}</h2><ul>
       <li><a href="mailto:{legal.EMAIL}" dir="ltr">{icon('mail', 'ico')}<span>{legal.EMAIL}</span></a></li>
+      <li>{wa_links(c['lang'], 'foot-wa')}</li>
       <li><span class="foot-plain">{icon('globe', 'ico')}<span>{e(lab['location'])}</span></span></li>
       <li><a href="{other_href}" lang="{'en' if rtl else 'ar'}" hreflang="{'en' if rtl else 'ar'}">{icon('globe', 'ico')}<span>{e(ft['lang_label'])}</span></a></li>
     </ul></div>
@@ -523,7 +561,8 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
   </section>
   <div class="foot-bottom"><p class="rights">{e(ft['rights'])} · {e(lab['operated'])}</p>
     <a class="to-top" href="#top">{icon('arrow', 'ico up')}<span>{e(lab['top'])}</span></a></div>
-</div></footer>"""
+</div></footer>
+{wa_float(c['lang'])}"""
 
     if main_html is not None:
         return head + f"""

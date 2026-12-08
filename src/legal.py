@@ -40,13 +40,15 @@ PRIVACY = {
                 "Your browser: if you switch between light and dark mode, that choice is saved only in your own browser (local storage). "
                 "It is never sent to us.",
                 f"E-mails to us: when you write to {E} (for example to book a demo), we receive your e-mail address and whatever you "
-                "choose to tell us, such as your name, company, role and phone number."]),
+                "choose to tell us, such as your name, company, role and phone number.",
+                "WhatsApp: when you message our WhatsApp numbers (Egypt +20 106 042 0444, Saudi Arabia +966 56 879 7024), we receive your "
+                "phone number, your WhatsApp name and what you write. WhatsApp is run by WhatsApp LLC (Meta) under its own terms and privacy policy."]),
             ("Why we use it, and on what basis", [
-                "We use the content of your e-mails only to answer you, to discuss working together and to keep a record of that conversation. "
+                "We use the content of your e-mails and WhatsApp messages only to answer you, to discuss working together and to keep a record of that conversation. "
                 "We do this because you asked us to contact you, and with your consent, which you can withdraw at any time.",
                 "We do not sell personal data, and we do not use it for advertising."]),
             ("Who receives it", [
-                "Our e-mail provider, which stores the messages you send us, and GitHub as the website host. They act on our behalf or "
+                "Our e-mail provider, which stores the messages you send us, WhatsApp (Meta) for WhatsApp messages, and GitHub as the website host. They act on our behalf or "
                 "under their own terms. We may disclose data if the law requires it.",
                 "These providers may process data outside Egypt. Where that happens, we rely on the safeguards the law allows."]),
             ("How long we keep it", [
@@ -78,13 +80,15 @@ PRIVACY = {
                 "عنوان IP ونوع المتصفح والصفحات المطلوبة، وفق بيان الخصوصية الخاص بها. نحن لا نستلم هذه السجلات.",
                 "متصفحك: إذا غيّرت بين الوضع الفاتح والداكن يُحفظ اختيارك في متصفحك فقط (التخزين المحلي) ولا يُرسل إلينا أبدًا.",
                 f"الرسائل إلينا: عندما تراسلنا على {E} (مثلًا لحجز عرض) نستلم بريدك الإلكتروني وما تختار إخبارنا به، "
-                "مثل اسمك وشركتك ووظيفتك ورقم هاتفك."]),
+                "مثل اسمك وشركتك ووظيفتك ورقم هاتفك.",
+                "واتساب: عندما تراسل أرقام واتساب الخاصة بنا (مصر ‎+20 106 042 0444، السعودية ‎+966 56 879 7024) نستلم رقم هاتفك واسمك في واتساب "
+                "وما تكتبه. تدير واتساب شركة WhatsApp LLC (ميتا) وفق شروطها وسياسة الخصوصية الخاصة بها."]),
             ("لماذا نستخدمها وعلى أي أساس", [
-                "نستخدم محتوى رسائلك فقط للرد عليك ومناقشة العمل معًا والاحتفاظ بسجل لهذه المحادثة. نفعل ذلك لأنك طلبت التواصل معك، "
+                "نستخدم محتوى رسائلك عبر البريد وواتساب فقط للرد عليك ومناقشة العمل معًا والاحتفاظ بسجل لهذه المحادثة. نفعل ذلك لأنك طلبت التواصل معك، "
                 "وبموافقتك التي يمكنك سحبها في أي وقت.",
                 "لا نبيع البيانات الشخصية ولا نستخدمها في الإعلانات."]),
             ("من يتلقى البيانات", [
-                "مزوّد البريد الإلكتروني الذي يحفظ الرسائل التي ترسلها إلينا، وGitHub بصفتها مستضيف الموقع. يعملان نيابةً عنا أو وفق "
+                "مزوّد البريد الإلكتروني الذي يحفظ الرسائل التي ترسلها إلينا، وواتساب (ميتا) لرسائل واتساب، وGitHub بصفتها مستضيف الموقع. يعملان نيابةً عنا أو وفق "
                 "شروطهما. وقد نفصح عن بيانات إذا ألزمنا القانون بذلك.",
                 "قد يعالج هؤلاء المزوّدون البيانات خارج مصر، وفي هذه الحالة نعتمد على الضمانات التي يسمح بها القانون."]),
             ("مدة الاحتفاظ", ["نحتفظ بهذه الرسائل طالما كان ذلك لازمًا للرد عليك ومتابعتك ثم نحذفها، "

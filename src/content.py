@@ -739,3 +739,17 @@ AR["notes"]["items"][0] = ("إتاحة محدودة", "يُقدَّم مصنع A
 EN["notes"]["items"] = [(t, d.replace("The product screenshots and the example conversation use demo data", "The product screenshots and the example conversation use demo data")) for t, d in EN["notes"]["items"]]
 EN["notes"]["items"].insert(7, ("Connections", "SAP S/4HANA connections are set up per company with its SAP team; the scope is agreed in writing before work starts."))
 AR["notes"]["items"].insert(7, ("الاتصال بالأنظمة", "يُجهَّز الاتصال بنظام SAP S/4HANA لكل شركة مع فريق SAP لديها، ويُتفق على النطاق كتابةً قبل بدء العمل."))
+
+
+# ---------------------------------------------------------------- WhatsApp contact (owner, 2026-12-08)
+# Owner wrote the Egypt number as "+01060420444": local 01060420444 -> international +20 106 042 0444.
+# (code, English name, Arabic name, display number, wa.me number)
+PHONES = [
+    ("eg", "Egypt", "مصر", "+20 106 042 0444", "201060420444"),
+    ("sa", "Saudi Arabia", "السعودية", "+966 56 879 7024", "966568797024"),
+]
+WA_TEXT = {"en": "Hello, I would like to know more about Masnaa AI.", "ar": "مرحبًا، أريد معرفة المزيد عن مصنع AI."}
+WA_LABELS = {
+    "en": {"chat": "Chat on WhatsApp", "choose": "Chat with us on WhatsApp", "or": "or WhatsApp us", "call": "WhatsApp"},
+    "ar": {"chat": "تواصل عبر واتساب", "choose": "تواصل معنا عبر واتساب", "or": "أو راسلنا على واتساب", "call": "واتساب"},
+}
