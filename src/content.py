@@ -753,3 +753,32 @@ WA_LABELS = {
     "en": {"chat": "Chat on WhatsApp", "choose": "Chat with us on WhatsApp", "or": "or WhatsApp us", "call": "WhatsApp"},
     "ar": {"chat": "تواصل عبر واتساب", "choose": "تواصل معنا عبر واتساب", "or": "أو راسلنا على واتساب", "call": "واتساب"},
 }
+
+
+# ---------------------------------------------------------------- tour: analytics screens added (2026-12-09)
+# Captured from the agent (commit c44daad) on demo data after a 365-day history refresh, demo machine stoppages,
+# the sample quality files and "Check now". Order: predictions and analytics first.
+EN["tour"]["lead"] = "These are the actual Masnaa AI screens, running on demo data: predictions, analytics and daily planning. Nothing here is a mock-up."
+AR["tour"]["lead"] = "هذه شاشات مصنع AI الفعلية تعمل على بيانات تجريبية: التنبؤات والتحليلات والتخطيط اليومي. لا شيء هنا تصميم وهمي."
+EN["tour"]["tabs"] = [
+    ("command", "Forecast ahead", "The command center forecast panel: orders by late risk, items running short first, line load, machines by breakdown risk and quality risk ahead."),
+    ("quality", "Quality drift", "A control chart catches Press 3 drifting on bore diameter and estimates it will go out of tolerance in about 4 readings."),
+    ("maint", "Breakdown risk", "Machines ranked by breakdown risk, with the method and a back-test on past stoppages."),
+    ("analysis", "Production analysis", "On-time finish and days late, this period against the previous one, with drivers and the trend."),
+    ("journey", "Late-order risk", "Orders most likely to be late, with the chance in %, and each order's journey from purchasing to delivery."),
+    ("stock", "Stock-out forecast", "Items that run short first: first short date, days of cover and the date to act by."),
+    ("board", "Schedule", "Every order on a timeline. Moving a date becomes a request for approval."),
+    ("decisions", "Decision support", "What to do first and why, with a what-if on the due date."),
+    ("handover", "Shift handover", "One page for the next shift: orders needing action, shortages, notes."),
+]
+AR["tour"]["tabs"] = [
+    ("command", "التوقعات القادمة", "لوحة التوقعات في مركز القيادة: الأوامر حسب خطر التأخير، والأصناف التي تنفد أولًا، وحمل الخطوط، والماكينات حسب خطر العطل، ومخاطر الجودة القادمة."),
+    ("quality", "انحراف الجودة", "خريطة تحكم تكتشف انحراف قطر الثقب على المكبس ٣ وتقدّر خروجه عن الحدود بعد نحو ٤ قراءات."),
+    ("maint", "خطر الأعطال", "الماكينات مرتبة حسب خطر العطل، مع طريقة الحساب واختبار على التوقفات السابقة."),
+    ("analysis", "تحليل الإنتاج", "الالتزام بموعد الانتهاء وأيام التأخير، هذه الفترة مقابل السابقة، مع العوامل والاتجاه."),
+    ("journey", "خطر تأخر الأوامر", "الأوامر الأكثر احتمالًا للتأخير مع النسبة، ومسار كل أمر من الشراء حتى التسليم."),
+    ("stock", "توقع نفاد المخزون", "الأصناف التي تنفد أولًا: أول تاريخ نقص وأيام التغطية والتاريخ الذي يجب التصرف قبله."),
+    ("board", "الجدول", "كل أمر على خط زمني، وتغيير الموعد يصبح طلبًا يحتاج موافقة."),
+    ("decisions", "دعم القرار", "ماذا تفعل أولًا ولماذا، مع ماذا لو تغيّر موعد التسليم."),
+    ("handover", "تسليم الوردية", "صفحة واحدة للوردية التالية: الأوامر التي تحتاج إجراء، النقص، الملاحظات."),
+]
