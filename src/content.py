@@ -8,6 +8,8 @@ Honesty rules (owner, 2026-11-29): the product is in pilot. No claims of results
 CONTACT_EMAIL = "info@qurtubatalks.com"
 # Full site address once hosting / domain are decided (used for canonical + hreflang links).
 SITE_URL = "https://masnaa-ai.com"
+# Search engines may list the site (owner, 2026-12-08, after the lawyer review). False = noindex + robots Disallow.
+INDEXABLE = True
 
 EN = {
     "lang": "en", "dir": "ltr",

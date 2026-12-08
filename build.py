@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from content import AR, CONTACT_EMAIL, EN, SITE_URL  # noqa: E402
+from content import AR, CONTACT_EMAIL, EN, INDEXABLE, SITE_URL  # noqa: E402
 import legal  # noqa: E402
 
 DIST = ROOT / "dist"
@@ -159,7 +159,7 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title or c['meta']['title'])}</title>
 <meta name="description" content="{e(c['meta']['description'])}">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="{'index, follow' if INDEXABLE else 'noindex, nofollow'}">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f8fc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#060e1c" media="(prefers-color-scheme: dark)">
@@ -537,6 +537,27 @@ def build_photos(out: Path) -> None:
         IMG_SIZES[name] = (1600, round(im.height * 1600 / im.width))
 
 
+def write_robots_and_sitemap() -> None:
+    """robots.txt and sitemap.xml (every page in both languages, with hreflang alternates)."""
+    if not (INDEXABLE and SITE_URL):
+        (DIST / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+        return
+    base = SITE_URL.rstrip("/")
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
+    pairs = [("/", "/ar/")] + [(f"/{s}/", f"/ar/{s}/") for s in legal.PAGES]
+    rows = []
+    for en, ar in pairs:
+        alts = (f'<xhtml:link rel="alternate" hreflang="en" href="{base}{en}"/>'
+                f'<xhtml:link rel="alternate" hreflang="ar" href="{base}{ar}"/>'
+                f'<xhtml:link rel="alternate" hreflang="x-default" href="{base}{en}"/>')
+        for loc in (en, ar):
+            rows.append(f"  <url><loc>{base}{loc}</loc>{alts}</url>")
+    (DIST / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "\n".join(rows) + "\n</urlset>\n", encoding="utf-8")
+
+
 def main() -> None:
     DIST.mkdir(exist_ok=True)
     for child in DIST.iterdir():  # empty, but keep the folder (a preview server may be serving it)
@@ -557,7 +578,7 @@ def main() -> None:
         for c, folder in ((EN, DIST / slug), (AR, DIST / "ar" / slug)):
             folder.mkdir(parents=True, exist_ok=True)
             (folder / "index.html").write_text(legal_page(c, slug), encoding="utf-8")
-    (DIST / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    write_robots_and_sitemap()
     if SITE_URL:  # GitHub Pages: custom domain, and serve the files as they are (no Jekyll)
         (DIST / "CNAME").write_text(SITE_URL.split("://", 1)[-1].strip("/") + "\n", encoding="utf-8")
         (DIST / ".nojekyll").write_text("", encoding="utf-8")

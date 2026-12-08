@@ -35,7 +35,7 @@ Needs Python 3.10+, Pillow, fontTools and brotli (`pip install --user pillow fon
 
 1. Public contact e-mail -> set `CONTACT_EMAIL` (the pilot button is disabled until then).
 2. Hosting and domain (trademark / domain check still open) -> set `SITE_URL`.
-3. Remove `noindex` (in `build.py` head) and the `Disallow: /` in `robots.txt` only at launch.
+3. Search engines are allowed since 2026-12-08 (INDEXABLE = True in src/content.py; sitemap.xml + robots.txt are generated).
 4. Privacy / legal page if the host or a contact form needs one; have a lawyer review the footer "Important notes" (src/content.py, `notes`).
 5. Re-read the honest status table against the product the day you publish.
 
