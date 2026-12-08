@@ -751,3 +751,20 @@ bdi[dir="ltr"] { unicode-bidi: isolate; direction: ltr; }
 .foot-col .foot-wa .wa-name { font-size: .82rem; color: var(--soft); }
 .foot-col .foot-wa .wa-num { color: var(--ink); font-weight: 600; }
 .foot-col .foot-wa .wa-ico { margin-top: .15rem; }
+
+/* ---- phone polish (2026-12-09) ---- */
+.shot-link { display: block; position: relative; color: inherit; }
+.zoom-hint { display: none; }
+.risk li > .mono:first-child, .risk b { font-size: .8rem; }
+@media (max-width: 760px) {
+  .zoom-hint { display: inline-flex; position: absolute; inset-inline-end: .6rem; bottom: .6rem; padding: .35rem .7rem; border-radius: 999px;
+    background: rgba(8, 20, 40, .82); color: #fff; font-size: .8rem; font-weight: 600; }
+  .foot-col ul { gap: 0; }
+  .foot-col a, .foot-plain { min-height: 44px; }
+  .foot-col a[href^="mailto"] { word-break: normal; overflow-wrap: anywhere; font-size: .88rem; }
+  .foot-cols > .foot-col:last-child { grid-column: 1 / -1; }
+  .wa-float { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); inset-inline-end: 14px; }
+  .wa-float summary { width: 50px; height: 50px; }
+  .wa-float summary svg { width: 26px; height: 26px; }
+  .foot-bottom { padding-bottom: 72px; }
+}
