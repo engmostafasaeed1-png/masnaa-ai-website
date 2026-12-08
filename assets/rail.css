@@ -200,3 +200,27 @@ html.has-rail .scroll-progress { display: none; }
 .nf-box p { margin-top: .8rem; }
 .nf-ar { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 .nf-ar h2 { font-size: 1.6rem; }
+
+/* ===================================================== gear style (rack and pinion), 2026-12-08 */
+.line-rail { width: 46px; }
+.line-track { inset: 0 15px; border-radius: 8px; }
+/* the rack: teeth along the outer edge of the rail, the gear meshes with them */
+.line-track::before { content: ""; position: absolute; top: 4px; bottom: 4px; inset-inline-end: -7px; width: 7px; border-radius: 2px;
+  background: repeating-linear-gradient(180deg, #2a406a 0 7px, transparent 7px 12px); opacity: .9; }
+.line-track::after { content: ""; position: absolute; top: 4px; bottom: 4px; inset-inline-start: -7px; width: 7px; border-radius: 2px;
+  background: repeating-linear-gradient(180deg, #2a406a 0 7px, transparent 7px 12px); opacity: .9; }
+.line-fill { border-radius: 8px; }
+.line-rail.moving .line-fill { animation: none; }
+/* stations as small gears */
+.line-station i { width: 14px; height: 14px; border-radius: 50%; transform: none; background: #13244a;
+  border: 3px dotted rgba(111,182,255,.7); box-sizing: border-box; }
+.line-station.done i { background: #4fd08f; border: 3px dotted #2fa86c; }
+.line-station.now i { background: #ea7316; border: 3px dotted #ffb27a; box-shadow: 0 0 0 5px rgba(234,115,22,.25); }
+/* the pinion */
+.line-head { width: 46px; height: 46px; top: -23px; margin-top: 0; filter: drop-shadow(0 6px 12px rgba(5,12,26,.45)); }
+.line-head .gear-spin { transform-origin: 24px 24px; transform-box: view-box; transition: transform .12s linear; }
+.line-rail.moving .line-head svg { animation: none; }
+.line-readout { top: 2px; }
+@media (prefers-reduced-motion: reduce) { .line-head .gear-spin { transition: none; } }
+
+.line-readout { width: max-content; max-width: 16rem; }
