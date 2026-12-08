@@ -418,7 +418,9 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
     panels = "".join(
         f'<div class="tour-panel" role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}"{"" if i == 0 else " hidden"}>'
         f'<div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>Masnaa AI · {e(t)}</span></div>'
-        f'{pic(p, f"shot-{k}-{lang}", t + " — " + tr["badge"], "shot", "(min-width: 1180px) 1100px, 100vw")}</div>'
+        f'<a class="shot-link" href="{p}assets/img/shot-{k}-{lang}-1600.webp" target="_blank" rel="noopener">'
+        f'{pic(p, f"shot-{k}-{lang}", t + " — " + tr["badge"], "shot", "(min-width: 1180px) 1100px, 100vw")}'
+        f'<span class="zoom-hint">{"اضغط لتكبير الشاشة" if lang == "ar" else "Tap to see full size"}</span></a></div>'
         f'<p class="tour-cap">{e(d)}</p></div>'
         for i, (k, t, d) in enumerate(tr["tabs"]))
     tour = f"""<section class="sec tour" id="tour" aria-labelledby="tour-title"><div class="wrap">
