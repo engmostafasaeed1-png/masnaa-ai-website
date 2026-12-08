@@ -82,6 +82,67 @@ def pic(p: str, name: str, alt: str, cls: str = "", sizes: str = "100vw", eager:
 IMG_SIZES: dict[str, tuple[int, int]] = {}  # filled by build_images
 
 
+def social_meta(self_path: str) -> str:
+    """Share preview (LinkedIn, WhatsApp, X): absolute URLs, so only when SITE_URL is set."""
+    if not SITE_URL:
+        return ""
+    base = SITE_URL.rstrip("/")
+    return (f'<meta property="og:url" content="{base}{self_path}">'
+            f'<meta property="og:image" content="{base}/assets/brand/og-image.jpg">'
+            f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta property="og:image:alt" content="Masnaa AI | مصنع AI — Ask your factory.">'
+            f'<meta name="twitter:card" content="summary_large_image">')
+
+
+def org_jsonld(c: dict) -> str:
+    """Company details for search engines (schema.org): only facts the owner gave (name, operator, e-mail, Egypt)."""
+    if not SITE_URL:
+        return ""
+    import json
+    base = SITE_URL.rstrip("/")
+    data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "Organization", "@id": f"{base}/#org", "name": "Masnaa AI", "alternateName": "مصنع AI", "url": f"{base}/",
+             "logo": f"{base}/assets/brand/masnaa-logo.webp", "email": legal.EMAIL,
+             "address": {"@type": "PostalAddress", "addressCountry": "EG"},
+             "parentOrganization": {"@type": "Organization", "name": "Qurtuba Talks"}},
+            {"@type": "WebSite", "@id": f"{base}/#website", "url": f"{base}/", "name": "Masnaa AI | مصنع AI",
+             "inLanguage": ["en", "ar"], "publisher": {"@id": f"{base}/#org"}},
+            {"@type": "SoftwareApplication", "name": "Masnaa AI", "applicationCategory": "BusinessApplication",
+             "operatingSystem": "Web", "description": c["meta"]["description"], "publisher": {"@id": f"{base}/#org"}},
+        ],
+    }
+    return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
+
+
+def not_found_page() -> str:
+    """Bilingual 404 page for GitHub Pages (served for any missing path, so every link is absolute)."""
+    en, ar = legal.LABELS["en"], legal.LABELS["ar"]
+    main_html = f"""<section class="legal nf"><div class="wrap narrow nf-box">
+  <p class="nf-code" aria-hidden="true">404</p>
+  <h1>{e(en['nf_title'])}</h1><p class="lead">{e(en['nf_text'])}</p>
+  <p><a class="btn btn-primary" href="/">{e(en['nf_home'])}</a></p>
+  <div lang="ar" dir="rtl" class="nf-ar"><h2>{e(ar['nf_title'])}</h2><p class="lead">{e(ar['nf_text'])}</p>
+    <p><a class="btn btn-ghost" href="/ar/">{e(ar['nf_home'])}</a></p></div>
+</div></section>"""
+    html = page(EN, "/", "/ar/", "/404.html", "/ar/", home="/", main_html=main_html, title=f"404 — {en['nf_title']} | Masnaa AI")
+    return html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex">')
+
+
+def write_security_txt() -> None:
+    """RFC 9116 security contact (/.well-known/security.txt)."""
+    import datetime
+    if not SITE_URL:
+        return
+    exp = (datetime.date.today() + datetime.timedelta(days=360)).isoformat() + "T00:00:00Z"
+    wk = DIST / ".well-known"
+    wk.mkdir(parents=True, exist_ok=True)
+    (wk / "security.txt").write_text(
+        f"Contact: mailto:{legal.EMAIL}\nExpires: {exp}\nPreferred-Languages: en, ar\n"
+        f"Canonical: {SITE_URL.rstrip('/')}/.well-known/security.txt\n", encoding="utf-8")
+
+
 def legal_root(c: dict) -> str:
     return "/ar/" if c["lang"] == "ar" else "/"
 
@@ -97,11 +158,19 @@ def legal_footer(c: dict) -> str:
 def legal_page(c: dict, slug: str) -> str:
     lang = c["lang"]
     doc, lab = legal.DOCS[slug][lang], legal.LABELS[lang]
-    secs = "".join(f'<section><h2>{e(h)}</h2>{"".join(f"<p>{e(x)}</p>" for x in ps)}</section>' for h, ps in doc["sections"])
+    def para(x) -> str:
+        if isinstance(x, dict):  # a list of links
+            items = []
+            for text, href in x["links"]:
+                ext = ' rel="noopener" target="_blank"' if href.startswith("http") else ""
+                items.append(f'<li><a href="{e(href)}"{ext}>{e(text)}</a></li>')
+            return f'<ul class="legal-links-list">{"".join(items)}</ul>'
+        return f"<p>{e(x)}</p>"
+    secs = "".join(f'<section><h2>{e(h)}</h2>{"".join(para(x) for x in ps)}</section>' for h, ps in doc["sections"])
     toc = "".join(f'<li><a href="{legal_root(c)}{s}/"{" aria-current=\"page\"" if s == slug else ""}>{e(lab[s])}</a></li>'
                   for s in legal.PAGES)
     main_html = f"""<section class="legal"><div class="wrap legal-grid">
-  <nav class="legal-toc" aria-label="{e(lab['legal'])}"><p class="kicker">{e(lab['legal'])}</p><ul>{toc}</ul>
+  <nav class="legal-toc" aria-label="{e(lab['info'])}"><p class="kicker">{e(lab['info'])}</p><ul>{toc}</ul>
     <a class="legal-back" href="{legal_root(c)}">{e(lab['back'])}</a></nav>
   <article class="legal-doc">
     <h1>{e(doc['title'])}</h1>
@@ -167,7 +236,10 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
 <meta property="og:description" content="{e(c['meta']['description'])}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="{'ar_EG' if rtl else 'en_US'}">
+<meta property="og:site_name" content="Masnaa AI | مصنع AI">
+{social_meta(self_path)}
 {canonical}
+{org_jsonld(c) if main_html is None else ''}
 <link rel="icon" type="image/png" sizes="64x64" href="{p}assets/brand/favicon.png">
 <link rel="preload" href="{p}assets/fonts/{'plex-arabic-400' if rtl else 'readex'}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{p}assets/site.css">
@@ -421,15 +493,35 @@ def page(c: dict, p: str, other_href: str, self_path: str, other_path: str,
 
     # ---- footer ----
     ft = c["footer"]
+    lab = legal.LABELS[c["lang"]]
+    root = legal_root(c)
+    demo_href = e(mh) if mh else f"{home}#pilot"
+    col = lambda title, items: (f'<nav class="foot-col" aria-label="{e(title)}"><h2>{e(title)}</h2><ul>'
+                                + "".join(f'<li><a href="{h}">{e(t)}</a></li>' for t, h in items) + "</ul></nav>")
+    product_links = [(n[k], f"{home}{href}") for k, href in links] + [(c["value"]["kicker"], f"{home}#value"),
+                                                                     (c["integrations"]["kicker"], f"{home}#integrations")]
+    company_links = [(lab["demo"], demo_href), (c["notes"]["link"], f"{home}#notes"),
+                     (lab["credits"], f"{root}credits/"), (lab["sitemap"], f"{root}sitemap/")]
+    legal_links = [(lab[s], f"{root}{s}/") for s in legal.LEGAL_PAGES]
     footer = f"""<footer class="site-footer"><div class="wrap foot">
-  <div class="foot-brand">{logo(p, 'full', 'logo logo-foot', alt)}<p>{e(ft['about'])} {e(ft['pilot'])}</p></div>
-  <ul class="foot-links">{nav_items}<li><a href="{home}#notes">{e(c['notes']['link'])}</a></li><li><a href="{other_href}" lang="{'en' if rtl else 'ar'}">{e(ft['lang_label'])}</a></li></ul>
+  <div class="foot-brand">{logo(p, 'full', 'logo logo-foot', alt)}<p>{e(ft['about'])}</p>
+    <p class="foot-op">{e(lab['operated'])}</p></div>
+  <div class="foot-cols">
+    {col(lab['product'], product_links)}
+    {col(lab['company'], company_links)}
+    {col(lab['legal'], legal_links)}
+    <div class="foot-col"><h2>{e(lab['contact'])}</h2><ul>
+      <li><a href="mailto:{legal.EMAIL}" dir="ltr">{icon('mail', 'ico')}<span>{legal.EMAIL}</span></a></li>
+      <li><span class="foot-plain">{icon('globe', 'ico')}<span>{e(lab['location'])}</span></span></li>
+      <li><a href="{other_href}" lang="{'en' if rtl else 'ar'}" hreflang="{'en' if rtl else 'ar'}">{icon('globe', 'ico')}<span>{e(ft['lang_label'])}</span></a></li>
+    </ul></div>
+  </div>
   <section class="notes" id="notes" aria-labelledby="notes-title">
     <h2 id="notes-title">{e(c['notes']['title'])}</h2>
     <dl class="notes-grid">{''.join(f'<div><dt>{e(t)}</dt><dd>{e(d)}</dd></div>' for t, d in c['notes']['items'])}</dl>
   </section>
-  {legal_footer(c)}
-  <p class="rights">{e(ft['rights'])}</p>
+  <div class="foot-bottom"><p class="rights">{e(ft['rights'])} · {e(lab['operated'])}</p>
+    <a class="to-top" href="#top">{icon('arrow', 'ico up')}<span>{e(lab['top'])}</span></a></div>
 </div></footer>"""
 
     if main_html is not None:
@@ -519,6 +611,24 @@ def build_images(out: Path) -> None:
     im = Image.open(ASSETS / "brand" / "masnaa-logo.png").convert("RGBA")
     arm = im.crop((0, 0, 240, 240)).resize((64, 64), Image.LANCZOS)
     arm.save(out / "favicon.png")
+    # Share image 1200x630: the hero illustration, darkened, with the on-dark logo (it carries "Ask your factory.")
+    from PIL import ImageDraw
+    bg = Image.open(ASSETS / "photos" / "ai" / "hero-plant.png").convert("RGB")
+    s = max(1200 / bg.width, 630 / bg.height)
+    bg = bg.resize((round(bg.width * s), round(bg.height * s)), Image.LANCZOS)
+    left, top = (bg.width - 1200) // 2, (bg.height - 630) // 2
+    bg = bg.crop((left, top, left + 1200, top + 630)).convert("RGBA")
+    shade = Image.new("RGBA", (1200, 630))
+    d = ImageDraw.Draw(shade)
+    for x in range(1200):  # dark on the left, lighter on the right
+        d.line([(x, 0), (x, 630)], fill=(5, 12, 26, int(235 - 150 * x / 1200)))
+    bg = Image.alpha_composite(bg, shade)
+    lg = Image.open(ASSETS / "brand" / "masnaa-logo-on-dark.png").convert("RGBA")
+    lg = lg.resize((640, round(lg.height * 640 / lg.width)), Image.LANCZOS)
+    bg.alpha_composite(lg, (80, (630 - lg.height) // 2))
+    d = ImageDraw.Draw(bg)
+    d.rectangle([80, 630 - 70, 80 + 120, 630 - 64], fill=(234, 115, 22, 255))
+    bg.convert("RGB").save(out / "og-image.jpg", "JPEG", quality=86, optimize=True)
 
 
 def build_photos(out: Path) -> None:
@@ -579,6 +689,8 @@ def main() -> None:
             folder.mkdir(parents=True, exist_ok=True)
             (folder / "index.html").write_text(legal_page(c, slug), encoding="utf-8")
     write_robots_and_sitemap()
+    write_security_txt()
+    (DIST / "404.html").write_text(not_found_page(), encoding="utf-8")
     if SITE_URL:  # GitHub Pages: custom domain, and serve the files as they are (no Jekyll)
         (DIST / "CNAME").write_text(SITE_URL.split("://", 1)[-1].strip("/") + "\n", encoding="utf-8")
         (DIST / ".nojekyll").write_text("", encoding="utf-8")

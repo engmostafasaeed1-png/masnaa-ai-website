@@ -223,3 +223,77 @@ ACCESSIBILITY = {
 }
 
 DOCS = {"privacy": PRIVACY, "terms": TERMS, "cookies": COOKIES, "accessibility": ACCESSIBILITY}
+
+
+# ---------------------------------------------------------------- footer pages added 2026-12-08: image credits + HTML sitemap
+# A paragraph may be a dict {"links": [(text, href), ...]}: it is rendered as a list of links.
+_PHOTOS = [
+    ("Factory interior", "Shavr IK", "Unsplash", "https://unsplash.com/photos/a-factory-filled-with-lots-of-machines-and-machinery-Mv_e78hOVkE"),
+    ("Engineer with a tablet", "Sergey Sergeev", "Pexels", "https://www.pexels.com/photo/engineer-in-industrial-factory-using-tablet-32845694/"),
+    ("Metal part on a lathe", "Sven Daniel", "Unsplash", "https://unsplash.com/photos/metal-rod-machining-on-lathe-eaanLTG7TCU"),
+    ("Technicians repairing a motor", "Tania Melnyczuk", "Unsplash", "https://unsplash.com/photos/two-person-fixing-ac-motor-RVR4WGEJh4A"),
+    ("Warehouse with pallets", "Tiger Lily", "Pexels", "https://www.pexels.com/photo/wares-in-foils-on-pallets-in-warehouse-4487363/"),
+    ("Container yard", "CHUTTERSNAP", "Unsplash", "https://unsplash.com/photos/aerial-view-of-shipping-container-yard-9cCeS9Sg6nU"),
+    ("Digital caliper", "Hans Westbeek", "Unsplash", "https://unsplash.com/photos/hands-using-a-digital-caliper-to-measure-metal-part-_luiFaaZU6k"),
+    ("Workers at machines", "Cemrecan Yurtman", "Pexels", "https://www.pexels.com/photo/industrial-workers-operating-machinery-in-factory-29224559/"),
+]
+CREDITS = {
+    "en": {
+        "title": "Image credits",
+        "intro": "The pictures and fonts on this website and where they come from.",
+        "sections": [
+            ("Photos", ["Free photos from Unsplash (Unsplash License) and Pexels (Pexels License). Thank you to the photographers.",
+                        {"links": [(f"{t} — {who}, {site}", url) for t, who, site, url in _PHOTOS]}]),
+            ("AI-generated illustrations", ["The large factory image at the top, the control-room scene, the operator with a tablet and the "
+                                            "data-flow picture are illustrations made with an AI image tool. The people in them are not real "
+                                            "and are not our customers or staff."]),
+            ("Product screenshots", ["The screens in the product tour are the real Masnaa AI software running on built-in demo data. "
+                                     "Order numbers, items and figures are not real."]),
+            ("Fonts", ["IBM Plex Sans Arabic and Readex Pro, both under the SIL Open Font License, served from this website."]),
+            ("Logo and icons", ["The Masnaa AI logo belongs to Qurtuba Talks. The small icons were drawn for this website."]),
+        ],
+    },
+    "ar": {
+        "title": "حقوق الصور",
+        "intro": "الصور والخطوط المستخدمة في هذا الموقع ومصدرها.",
+        "sections": [
+            ("الصور الفوتوغرافية", ["صور مجانية من Unsplash (رخصة Unsplash) وPexels (رخصة Pexels). شكرًا للمصورين.",
+                                    {"links": [(f"{t} — {who}، {site}", url) for t, who, site, url in _PHOTOS]}]),
+            ("صور توضيحية مولّدة بالذكاء الاصطناعي", ["صورة المصنع الكبيرة في الأعلى ومشهد غرفة التحكم والمشغل مع الجهاز اللوحي وصورة تدفق البيانات "
+                                                     "صور توضيحية مولّدة بأداة ذكاء اصطناعي. الأشخاص فيها ليسوا حقيقيين وليسوا من عملائنا أو موظفينا."]),
+            ("صور شاشات المنتج", ["الشاشات في جولة المنتج هي برنامج مصنع AI الحقيقي يعمل على بيانات تجريبية مدمجة. أرقام الأوامر والأصناف والأرقام ليست حقيقية."]),
+            ("الخطوط", ["IBM Plex Sans Arabic وReadex Pro، وكلاهما برخصة SIL Open Font License، ويُقدَّمان من هذا الموقع."]),
+            ("الشعار والأيقونات", ["شعار مصنع AI مملوك لقرطبة توكس، والأيقونات الصغيرة رُسمت لهذا الموقع."]),
+        ],
+    },
+}
+
+def _site_links(lang: str) -> dict:
+    r = "/ar/" if lang == "ar" else "/"
+    if lang == "ar":
+        main = [("الصفحة الرئيسية", r), ("كيف يعمل", r + "#how"), ("التنبؤات", r + "#predictions"), ("جولة في المنتج", r + "#tour"),
+                ("المزايا", r + "#features"), ("القيمة المضافة", r + "#value"), ("الربط", r + "#integrations"), ("الأمان", r + "#security"),
+                ("ابدأ الآن", r + "#pilot"), ("أسئلة شائعة", r + "#faq"), ("ملاحظات مهمة", r + "#notes")]
+        info = [(LABELS["ar"][s], f"{r}{s}/") for s in ("privacy", "terms", "cookies", "accessibility", "credits")]
+        return {"title": "خريطة الموقع", "intro": "كل صفحات موقع مصنع AI في مكان واحد.",
+                "sections": [("الصفحة الرئيسية", [{"links": main}]), ("معلومات وقانوني", [{"links": info}]),
+                             ("English", [{"links": [("Masnaa AI in English", "/")]}])]}
+    main = [("Home", r), ("How it works", r + "#how"), ("Predictions", r + "#predictions"), ("Product tour", r + "#tour"),
+            ("Features", r + "#features"), ("Added value", r + "#value"), ("Integrations", r + "#integrations"), ("Security", r + "#security"),
+            ("Get started", r + "#pilot"), ("FAQ", r + "#faq"), ("Important notes", r + "#notes")]
+    info = [(LABELS["en"][s], f"{r}{s}/") for s in ("privacy", "terms", "cookies", "accessibility", "credits")]
+    return {"title": "Sitemap", "intro": "Every page of the Masnaa AI website in one place.",
+            "sections": [("Home page", [{"links": main}]), ("Information and legal", [{"links": info}]),
+                         ("العربية", [{"links": [("مصنع AI بالعربية", "/ar/")]}])]}
+
+LABELS["en"].update({"credits": "Image credits", "sitemap": "Sitemap", "info": "Information", "product": "Product", "company": "Company",
+                     "top": "Back to top", "demo": "Book a demo", "location": "Egypt", "follow": "Language",
+                     "nf_title": "Page not found", "nf_text": "The page you asked for does not exist or has moved.", "nf_home": "Go to the home page"})
+LABELS["ar"].update({"credits": "حقوق الصور", "sitemap": "خريطة الموقع", "info": "معلومات", "product": "المنتج", "company": "الشركة",
+                     "top": "العودة للأعلى", "demo": "احجز عرضًا", "location": "مصر", "follow": "اللغة",
+                     "nf_title": "الصفحة غير موجودة", "nf_text": "الصفحة التي طلبتها غير موجودة أو تم نقلها.", "nf_home": "اذهب إلى الصفحة الرئيسية"})
+DOCS["credits"] = CREDITS
+DOCS["sitemap"] = {"en": _site_links("en"), "ar": _site_links("ar")}
+LEGAL_PAGES = ["privacy", "terms", "cookies", "accessibility"]   # the Legal column
+INFO_PAGES = ["credits", "sitemap"]                                # the Company column
+PAGES = LEGAL_PAGES + INFO_PAGES                                   # every page built from DOCS
