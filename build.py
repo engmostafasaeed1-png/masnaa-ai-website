@@ -733,6 +733,12 @@ def main() -> None:
             (folder / "index.html").write_text(legal_page(c, slug), encoding="utf-8")
     write_robots_and_sitemap()
     write_security_txt()
+    # E-mail campaign flyer (made by flyer/build_flyer.py): served at /flyer/ so e-mail tools can load the images.
+    fl = ROOT / "flyer" / "out"
+    if fl.exists():
+        (DIST / "flyer").mkdir(exist_ok=True)
+        for f in list(fl.glob("Masnaa-AI-email-*.jpg")) + list(fl.glob("Masnaa-AI-flyer-*.pdf")):
+            shutil.copy2(f, DIST / "flyer" / f.name)
     (DIST / "404.html").write_text(not_found_page(), encoding="utf-8")
     if SITE_URL:  # GitHub Pages: custom domain, and serve the files as they are (no Jekyll)
         (DIST / "CNAME").write_text(SITE_URL.split("://", 1)[-1].strip("/") + "\n", encoding="utf-8")
