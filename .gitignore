@@ -2,3 +2,6 @@ dist/
 dist-test/
 __pycache__/
 *.pyc
+flyer/out/.chrome-profile/
+flyer/out/*.html
+flyer/out/*.png
